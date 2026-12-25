@@ -1,0 +1,59 @@
+# 專案交接 (`hongkong-mahjong`)
+
+## 目標與使用情境
+獨立靜態 Web App「香港／廣東麻將 (`hongkong-mahjong`)」，為麻將類遊戲家族第四款（對齊母版 `taiwan-mahjong`）。完整支援香港／廣東 13 張麻將規則（0/1/3 番起糊、8/10/13 番封頂、全銃／半銃、包自摸、十三么／九子連環例牌）、純內嵌 SVG 牌面、桌機單頁雙欄、手機 `390×844` 滿版牌桌搭底部 4 分頁、Mental Poker SRA 加密牌牆與純休閒零賭博定性。
+
+## 使用者已確認的偏好、專案例外及原因
+- 使用者全權授權自主開工、通過 6 道品質驗收、完成本地 `git commit`，並嘗試 `gh` 建庫推送與啟用 GitHub Pages（若遇 GitHub 建庫速率冷卻則保留本地 commit 並於本檔留一鍵補推指令）。
+- 專案例外：`offline.html` 保留 R042 `moreAppsLink`（`https://peterkuo.github.io/webApps/`）與意見許願箱連結（`https://peterkuo.github.io/webApps/feedback/?app=hongkong-mahjong...`）；`p2p-net.js` 僅於連網版載入。
+
+## 檔案分工、資料保存、版本與快取機制
+- `mahjong-tiles.js`：標準 144 張 `uid: 0..143` 編碼＋純 SVG 牌面（附角落索引開關，複用母版）
+- `mental-poker.js`：257-bit SRA 加密牌牆（複用母版已修正之 `plan.publicStock[cursor]` 索引）
+- `p2p-net.js`：零 CDN WebRTC / BroadcastChannel P2P 通道（前綴 `taione-hkmj-`，排除於 `offline.html`）
+- `hkmj-core.js`：完整香港／廣東 13 張規則引擎、完整番數互斥表、全銃／半銃 2^番 計分、包自摸（十二落抬／大三元／大四喜／清一色）、8 題香港做牌／十三么／防守題庫、`HONGKONG-MAHJONG-RECORD v1`
+- `hkmj-ai.js`：視野隔離 `makePublicView`、13 張 Pareto 向聽＋十三么向聽、進張、預計番數、2-ply 聽牌寬度搜尋、起糊番數感知、現物／筋牌／壁牌＋清混一色／雙龍包牌警報、L1–L6 AI 與 `◎ 評估`
+- `app.js` / `style.css` / `index.html` / `locales.js`：18 語系（含 `zh-HK → zh-TW` 與 RTL `ar`）、4 套護眼桌布、兩段式點選防誤觸、手機雙排 7+7 手牌
+- 本機儲存鍵：`hongkong-mahjong:state:v1`（`schemaVersion: 1`，單／多人戰績分離）
+- 版號：`v001`（`version.js`）
+- `sw.js` 離線快取所有本機資源（不含 `history/`）
+
+## 單檔離線版產生與驗收、授權和素材來源
+- `node tools/offline.mjs` 產生 `offline.html`（內嵌完整 MIT 授權與離線腳本，排除 `site.js`、`download.js`、`versions.js`、`p2p-net.js`）。
+- 全站 SVG 牌面與 `icons/app-{180,192,512}.png`（翡翠綠＋紅圓心港風圖騰）皆由純程式碼產生，MIT License © 2026 TaiOne。
+
+## 本機預覽、測試、建置及發布指令
+```powershell
+node tools/prepare-preview.mjs
+node tools/preview.mjs
+node ..\webapp-kit\tools\stability-lint.mjs hongkong-mahjong
+node --test tools/verify.mjs
+node tools/test-differential.mjs
+node tools/test-properties.mjs
+node tools/calibrate-levels.mjs --deals 32
+node tools/test-mutation.mjs
+node tools/test-crypto-p2p.mjs
+node tools/test-e2e-edge.mjs
+```
+
+## GitHub 儲存庫、分支、Pages 來源、正式網址（待冷卻結束後一鍵補推）
+- 狀態：**本地 `git init -b main` 與首次 commit 已完成；因 `webapp-kit/tools/gh-throttle.mjs` 顯示 `createRepository` 速率冷卻至 `2026-12-25T14:09:07Z`（台灣時間 22:09，源自先前 `iching-coins` secondary rate limit），遵守共用節流機制，暫緩建倉並保留本地 commit。**
+- 預計儲存庫：`https://github.com/peterkuo/hongkong-mahjong`（`public`）
+- 預計正式網址：`https://peterkuo.github.io/hongkong-mahjong/`
+- **一鍵補推指令**（待 `2026-12-25T14:09:07Z` 後於 `C:\projects\webApp\hongkong-mahjong` 執行）：
+```powershell
+Set-Location C:\projects\webApp\hongkong-mahjong
+node ..\webapp-kit\tools\gh-throttle.mjs status
+gh repo create peterkuo/hongkong-mahjong --public --source=. --remote=origin --push
+gh api -X POST repos/peterkuo/hongkong-mahjong/pages -f source[branch]=main -f source[path]=/
+gh api -X PUT repos/peterkuo/hongkong-mahjong/pages -f https_enforced=true
+node ..\webapp-kit\tools\publish-app.mjs hongkong-mahjong --publish --queue
+```
+
+## 已測項目與結果、實機待測項目
+- 已測並全數通過：`stability-lint`（0 error / 0 warn）、`verify.mjs`（16/16）、6 道品質驗收全數 PASS（詳見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)）。
+- 實機待測項目：iPhone Safari / Android Chrome 真機加入主畫面、雙指縮放與長局舒適度、跨網路真實 WebRTC 連線（PeerJS 雲端信令）。
+
+## 已知限制與下一步
+- 線上 P2P 跨裝置目前依賴 PeerJS 免費公共信令伺服器（WebRTC DataChannel 本身零伺服器）；離線版停用線上對戰。
+- 冷卻結束後執行上方一鍵補推指令，確認 Pages 上線 `200 OK` 並投遞 `webApps` 公開清單。
