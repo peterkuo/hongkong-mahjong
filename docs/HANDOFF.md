@@ -57,3 +57,9 @@ node ..\webapp-kit\tools\publish-app.mjs hongkong-mahjong --publish --queue
 ## 已知限制與下一步
 - 線上 P2P 跨裝置目前依賴 PeerJS 免費公共信令伺服器（WebRTC DataChannel 本身零伺服器）；離線版停用線上對戰。
 - 冷卻結束後執行上方一鍵補推指令，確認 Pages 上線 `200 OK` 並投遞 `webApps` 公開清單。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/hongkong-mahjong](https://github.com/peterkuo/hongkong-mahjong)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/hongkong-mahjong/](https://peterkuo.github.io/hongkong-mahjong/)（`main` / `/` 已啟用）
+- **交付版本**：`v001`（程式提交 `7fc545354d8171a59802627a144e6b62a29c9b1b`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
