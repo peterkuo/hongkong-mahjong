@@ -63,3 +63,19 @@ node ..\webapp-kit\tools\publish-app.mjs hongkong-mahjong --publish --queue
 - **正式網址 / Pages**：[https://peterkuo.github.io/hongkong-mahjong/](https://peterkuo.github.io/hongkong-mahjong/)（`main` / `/` 已啟用）
 - **交付版本**：`v001`（程式提交 `7fc545354d8171a59802627a144e6b62a29c9b1b`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## 七點式靜態審查與 1,000 局壓測驗收（2026-12-26）
+- **修復項目（6 項局部 Diff，未整檔重寫）**：
+  1. **P2P 客端禁改空牌牆快照與補齊 `action_self`（`#12`）**：`app.js` 客端改以 `sendTo(hostPeerId)` 送出 `action_discard`/`action_claim`/`action_self` 並以 `p2pActionPending` 防連點，停用客端本機開新局。
+  2. **單一真相 `sanitizeStateForPlayer`（`#8`）**：移至 `hkmj-core.js` 並同步歸零 `seed`、清空 `wall`/`undoStack`/`redoStack`/`processedReqIds`、修正根層 `lastDrawnUid` 遮罩誤植、過濾 `log` 他家 `draw.uid`、遮蔽他家 `pendingClaims`/`claimDeclarations` 及暗槓 `uids`。
+  3. **P2P 亂序與單席重同步（`#9`）**：`app.js` 增 `syncSeq`、限定客端僅收房主 `sync_state` 且禁跑動作、房主拒絕動作時回送單席 Snapshot Resync；`p2p-net.js` 擋 `NaN`/`Infinity` 的 `seq`。
+  4. **核心引擎冪等與宣告驗證（`#2/#3/#9`）**：`hkmj-core.js` 新增純 JSON `seq`/`controllerEpoch`/`processedReqIds`（並納入 `restoreSnapshot` 與 `exportRecordText`/`importRecordText`），`submitClaimDeclaration` 攔截重複宣告與非法偽造宣告。
+  5. **吃／碰後禁誤報自摸（`#1/#5`）**：`getSelfActions`/`applySelfAction` 僅於 `lastDrawnUid` 存在於手牌時開放自摸。
+  6. **集中式 `cleanup()` 與 `controllerEpoch`（`#3/#10`）**：`app.js` 新增 `cleanup()`（含 `beforeunload`）並在 `onPeerJoin`/`onPeerLeave` 遞增 `controllerEpoch`、取消舊 AI 計時器；`p2p-net.js` `close()` 清空 `seenMsgIds`/`lastSeqByPeer`/拒絕關閉計時器。
+- **驗證結果**：
+  - `node tools/state-test.mjs`：`PASS: [hongkong-mahjong] 1000 games, 0 errors`
+  - `node tools/offline.mjs`：已重建離線單檔
+  - `node --test tools/verify.mjs`：16/16 PASS
+  - `node ..\webapp-kit\tools\stability-lint.mjs`：0 error(s), 0 warn(s)
+  - `test-properties.mjs`（60 games / 4467 steps）、`test-mutation.mjs`（12/12 KILLED）、`test-crypto-p2p.mjs`、`test-differential.mjs`（1229 checks / 0 mismatches）、`test-e2e-edge.mjs`（桌機／手機 0px、4 分頁 P2P 隱私、離線 `file://`、0 errors）全數 PASS
+- `[KNOWN_BUGS_CANDIDATE]` [資訊隔離漏濾日誌與種子] `sanitizeStateForPlayer` 若只遮蔽他家 `hand` 與清空 `wall`，卻遺漏 `seed`、根層 `lastDrawnUid`、`log` 他家摸牌 `uid` 或他家 `pendingClaims`/`claimDeclarations`，仍可還原牌序或偷窺暗牌 -> 出口層須採單一真相過濾函式同步歸零 `seed`、清空非自身 `lastDrawnUid`／`pendingClaims`／`claimDeclarations`／暗槓 `uids` 並剝離 `log` 中他家暗牌事件。

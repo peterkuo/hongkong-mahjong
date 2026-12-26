@@ -55,6 +55,7 @@
       this.bc = null;
       this.ws = null;
       this.heartbeatTimer = null;
+      this.rejectTimers = new Set();
       this.closed = false;
       this.seq = 0;
     }
@@ -74,7 +75,7 @@
       }
       if (typeof msg.seq === 'number' && msg.fromPeer) {
         const prev = this.lastSeqByPeer.get(msg.fromPeer) || 0;
-        if (msg.seq <= prev) return false;
+        if (!Number.isFinite(msg.seq) || msg.seq <= prev) return false;
         this.lastSeqByPeer.set(msg.fromPeer, msg.seq);
       }
       return true;
@@ -245,7 +246,8 @@
             if (entry.role === 'spectator') {
               if (this.spectatorIds.size >= MAX_SPECTATORS) {
                 entry.send({ type: '_rejected', reason: 'spectator_full' });
-                setTimeout(() => pc.close(), 120);
+                const tid = setTimeout(() => { this.rejectTimers.delete(tid); pc.close(); }, 120);
+                this.rejectTimers.add(tid);
                 return;
               }
               this.spectatorIds.add(remoteId);
@@ -323,12 +325,16 @@
 
     close() {
       this.closed = true;
-      if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+      if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
+      for (const tid of this.rejectTimers) clearTimeout(tid);
+      this.rejectTimers.clear();
       for (const entry of this.conns.values()) {
         try { entry.close(); } catch { /* ignore */ }
       }
       this.conns.clear();
       this.spectatorIds.clear();
+      this.seenMsgIds.clear();
+      this.lastSeqByPeer.clear();
       if (this.bc) { try { this.bc.close(); } catch { /* ignore */ } this.bc = null; }
       if (this.ws) { try { this.ws.close(); } catch { /* ignore */ } this.ws = null; }
     }

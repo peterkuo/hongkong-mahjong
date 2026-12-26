@@ -145,6 +145,59 @@
     }
   }
 
+  function checkIdempotencyAndOrder(state, opts) {
+    const o = opts || {};
+    if (o.reqId && Array.isArray(state.processedReqIds) && state.processedReqIds.includes(o.reqId)) {
+      return false;
+    }
+    if (typeof o.seq === 'number' && (!Number.isFinite(o.seq) || o.seq < (state.seq || 0))) {
+      return false;
+    }
+    if (typeof o.controllerEpoch === 'number' && (!Number.isFinite(o.controllerEpoch) || o.controllerEpoch < (state.controllerEpoch || 0))) {
+      return false;
+    }
+    return true;
+  }
+
+  function markActionApplied(state, opts) {
+    const o = opts || {};
+    state.seq = (state.seq || 0) + 1;
+    if (o.reqId) {
+      if (!Array.isArray(state.processedReqIds)) state.processedReqIds = [];
+      state.processedReqIds.push(o.reqId);
+      if (state.processedReqIds.length > 64) state.processedReqIds.shift();
+    }
+  }
+
+  // Strict P2P per-seat snapshot sanitizer (targetSeat = -1 for spectators)
+  function sanitizeStateForPlayer(state, targetSeat) {
+    const copy = cloneState(state);
+    copy.wall = [];
+    copy.seed = 0;
+    copy.undoStack = [];
+    copy.redoStack = [];
+    copy.processedReqIds = [];
+    if (copy.phase !== 'ended') {
+      copy.lastDrawnUid = copy.currentTurn === targetSeat ? copy.lastDrawnUid : null;
+      copy.players.forEach((p, idx) => {
+        if (idx !== targetSeat) {
+          p.hand = p.hand.map(() => -1);
+          p.melds = p.melds.map(m => m.kind === 'ankan' ? Object.assign({}, m, { uids: [] }) : m);
+        }
+      });
+      const ownPending = targetSeat >= 0 && copy.pendingClaims && copy.pendingClaims[targetSeat];
+      copy.pendingClaims = ownPending ? { [targetSeat]: ownPending } : {};
+      const ownDecl = targetSeat >= 0 && copy.claimDeclarations && copy.claimDeclarations[targetSeat];
+      copy.claimDeclarations = ownDecl ? { [targetSeat]: ownDecl } : {};
+      if (Array.isArray(copy.log)) {
+        copy.log = copy.log.map(ev => (ev && ev.type === 'draw' && ev.seat !== targetSeat)
+          ? { type: 'draw', seat: ev.seat }
+          : ev);
+      }
+    }
+    return copy;
+  }
+
   // ---- Winning Hand Decomposition (4 melds + 1 pair, Thirteen Orphans, Nine Gates) ----
   function decomposeMeldsRecursive(counts, needMelds, acc, results, limit) {
     if (results.length >= limit) return;
@@ -683,11 +736,10 @@
     const actions = [];
     if (state.phase !== 'playing' || state.turnPhase !== 'discard' || state.currentTurn !== seat) return actions;
 
-    const winUid = state.lastDrawnUid != null && p.hand.includes(state.lastDrawnUid)
-      ? state.lastDrawnUid
-      : p.hand[p.hand.length - 1];
-    if (winUid != null && canLegallyWin(state, seat, T.tileType(winUid), true, false)) {
-      actions.push({ type: 'zimo' });
+    if (state.lastDrawnUid != null && p.hand.includes(state.lastDrawnUid)) {
+      if (canLegallyWin(state, seat, T.tileType(state.lastDrawnUid), true, false)) {
+        actions.push({ type: 'zimo' });
+      }
     }
 
     const canKongDraw = Math.max(0, state.wallEnd - state.wallStart) > rules.ironWall;
@@ -803,6 +855,9 @@
       result: null,
       cryptoProof: o.cryptoProof || null,
       puzzleId: null,
+      seq: 0,
+      controllerEpoch: 0,
+      processedReqIds: [],
       undoStack: [],
       redoStack: []
     };
@@ -846,6 +901,9 @@
     const kept = cloneState(snap);
     kept.undoStack = undoStack;
     kept.redoStack = redoStack;
+    kept.seq = Math.max(kept.seq || 0, state.seq || 0) + 1;
+    kept.controllerEpoch = Math.max(kept.controllerEpoch || 0, state.controllerEpoch || 0);
+    kept.processedReqIds = Array.isArray(state.processedReqIds) ? state.processedReqIds.slice(-64) : [];
     return kept;
   }
 
@@ -1000,6 +1058,7 @@
 
   function applyDiscard(state, seat, uid, opts) {
     const o = opts || {};
+    if (!checkIdempotencyAndOrder(state, o)) return state;
     if (state.phase !== 'playing' || state.turnPhase !== 'discard' || state.currentTurn !== seat) {
       throw new Error('Not seat ' + seat + ' discard turn');
     }
@@ -1007,6 +1066,7 @@
     const idx = p.hand.indexOf(uid);
     if (idx < 0) throw new Error('Tile not in hand');
     if (!o.skipUndo) pushUndo(state);
+    markActionApplied(state, o);
 
     p.hand.splice(idx, 1);
     p.hand = T.sortTiles(p.hand);
@@ -1040,16 +1100,19 @@
 
   function applySelfAction(state, seat, action, opts) {
     const o = opts || {};
+    if (!checkIdempotencyAndOrder(state, o)) return state;
     if (state.phase !== 'playing' || state.turnPhase !== 'discard' || state.currentTurn !== seat) {
       throw new Error('Invalid self action timing');
     }
     const p = state.players[seat];
     if (action.type === 'zimo') {
-      const winUid = state.lastDrawnUid != null && p.hand.includes(state.lastDrawnUid)
-        ? state.lastDrawnUid
-        : p.hand[p.hand.length - 1];
+      if (state.lastDrawnUid == null || !p.hand.includes(state.lastDrawnUid)) {
+        throw new Error('Cannot zimo without drawing a tile');
+      }
+      const winUid = state.lastDrawnUid;
       if (!canLegallyWin(state, seat, T.tileType(winUid), true, false)) throw new Error('Illegal zimo (below minFan or invalid)');
       if (!o.skipUndo) pushUndo(state);
+      markActionApplied(state, o);
       return finalizeWin(state, [{ seat, winUid }], null, true);
     }
 
@@ -1057,6 +1120,7 @@
       const uids = p.hand.filter(u => T.tileType(u) === action.tileType);
       if (uids.length !== 4) throw new Error('Illegal ankan');
       if (!o.skipUndo) pushUndo(state);
+      markActionApplied(state, o);
       p.hand = p.hand.filter(u => T.tileType(u) !== action.tileType);
       p.melds.push({ kind: 'ankan', tile: action.tileType, uids: uids.slice(0, 4), fromSeat: seat });
       state.anyMeldMade = true;
@@ -1077,6 +1141,7 @@
       const extraUid = p.hand.find(u => T.tileType(u) === action.tileType);
       if (!meld || extraUid === undefined) throw new Error('Illegal kakan');
       if (!o.skipUndo) pushUndo(state);
+      markActionApplied(state, o);
       p.hand = p.hand.filter(u => u !== extraUid);
       state.log.push({ type: 'kakan', seat, tileType: action.tileType, uid: extraUid });
       const pending = {};
@@ -1110,13 +1175,37 @@
 
   function submitClaimDeclaration(state, seat, action, opts) {
     const o = opts || {};
+    if (!checkIdempotencyAndOrder(state, o)) return state;
     if (state.phase !== 'playing' || state.turnPhase !== 'claim') throw new Error('Not in claim phase');
     if (!state.pendingClaims[seat]) throw new Error('Seat ' + seat + ' has no pending claim');
-    if (!o.skipUndo && Object.keys(state.claimDeclarations).length === 0) pushUndo(state);
+    if (state.claimDeclarations[seat]) return state;
 
-    const hadHu = state.pendingClaims[seat].some(c => c.type === 'hu');
-    state.claimDeclarations[seat] = action || { type: 'pass' };
-    if (hadHu && (!action || action.type !== 'hu')) {
+    const legalList = state.pendingClaims[seat];
+    let committed = { type: 'pass' };
+    if (action && action.type && action.type !== 'pass') {
+      const matched = legalList.find(c => {
+        if (c.type !== action.type) return false;
+        if (c.type === 'chi') {
+          if (Array.isArray(action.useUids) && action.useUids.length === 2) {
+            return c.useUids.length === 2 &&
+              c.useUids.slice().sort((a, b) => a - b).join(',') === action.useUids.slice().sort((a, b) => a - b).join(',');
+          }
+          if (Array.isArray(action.combo) && action.combo.length === 2) {
+            return c.combo.join(',') === action.combo.slice().sort((a, b) => a - b).join(',');
+          }
+        }
+        return true;
+      });
+      if (!matched) throw new Error('Illegal claim action: ' + action.type);
+      committed = Object.assign({}, matched);
+    }
+
+    if (!o.skipUndo && Object.keys(state.claimDeclarations).length === 0) pushUndo(state);
+    markActionApplied(state, o);
+
+    const hadHu = legalList.some(c => c.type === 'hu');
+    state.claimDeclarations[seat] = committed;
+    if (hadHu && committed.type !== 'hu') {
       state.players[seat].missedWin = true;
     }
 
@@ -1247,7 +1336,10 @@
       anyMeldMade: state.anyMeldMade,
       dealerFirstDiscardDone: state.dealerFirstDiscardDone,
       log: state.log,
-      result: state.result
+      result: state.result,
+      seq: state.seq || 0,
+      controllerEpoch: state.controllerEpoch || 0,
+      processedReqIds: Array.isArray(state.processedReqIds) ? state.processedReqIds.slice(-64) : []
     };
     const header = [
       'HONGKONG-MAHJONG-RECORD v1',
@@ -1275,6 +1367,9 @@
       throw new Error('Corrupted record structure');
     }
     data.rules = normalizeRules(data.rules);
+    data.seq = Number.isInteger(data.seq) ? data.seq : 0;
+    data.controllerEpoch = Number.isInteger(data.controllerEpoch) ? data.controllerEpoch : 0;
+    data.processedReqIds = Array.isArray(data.processedReqIds) ? data.processedReqIds.slice(-64) : [];
     data.undoStack = [];
     data.redoStack = [];
     data.cryptoProof = null;
@@ -1465,6 +1560,9 @@
       result: null,
       cryptoProof: null,
       puzzleId: pz.id,
+      seq: 0,
+      controllerEpoch: 0,
+      processedReqIds: [],
       undoStack: [],
       redoStack: []
     };
@@ -1485,6 +1583,7 @@
     countsFromUids,
     countsFromTypes,
     cloneState,
+    sanitizeStateForPlayer,
     findStandardDecompositions,
     isShisanyao,
     isJiulianBaodeng,
