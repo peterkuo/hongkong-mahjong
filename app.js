@@ -181,6 +181,14 @@
     const verEl = $('version');
     if (verEl && typeof RELEASE === 'string') verEl.textContent = RELEASE + ' by TaiOne';
 
+    const rcBtn = $('resultCloseBtn');
+    if (rcBtn) rcBtn.setAttribute('aria-label', t('close'));
+    const mbBtn = $('modeBadge');
+    if (mbBtn) {
+      mbBtn.setAttribute('aria-label', t('modeMenu'));
+      mbBtn.setAttribute('title', t('modeMenu'));
+    }
+
     const fb = $('feedbackLink');
     if (fb && typeof RELEASE === 'string') {
       fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?app=hongkong-mahjong&v=' +
@@ -231,14 +239,24 @@
     else b.textContent = t('modeSolo');
   }
 
+  function seatWindName(sw) {
+    return [t('seatEast'), t('seatSouth'), t('seatWest'), t('seatNorth')][((sw % 4) + 4) % 4];
+  }
+
   function seatDisplayName(seat) {
+    const sw = state ? (seat - state.dealerSeat + 4) % 4 : seat;
+    const compass = seatWindName(sw);
     if (playMode === 'p2p') {
-      if (p2pRole === 'spectator') return t('seatLabel', { n: seat + 1 });
-      if (seat === p2pSeat) return t('you');
-      return t('seatLabel', { n: seat + 1 });
+      if (p2pRole === 'spectator') return compass;
+      if (seat === p2pSeat) return t('seatYou', { seat: compass });
+      return compass;
     }
-    if (playMode === 'local') return t('seatLabel', { n: seat + 1 });
-    return [t('you'), t('west'), t('north'), t('east')][seat];
+    if (playMode === 'local') {
+      if (seat === viewingSeat) return t('seatYou', { seat: compass });
+      return compass;
+    }
+    if (seat === 0) return t('seatYou', { seat: compass });
+    return compass;
   }
 
   function isHumanSeat(seat) {
@@ -368,7 +386,9 @@
   function showPassCurtain(seat) {
     const c = $('passCurtain');
     if (!c) return;
-    $('curtainTitle').textContent = t('passCurtainTitle', { name: seatDisplayName(seat) });
+    const sw = state ? (seat - state.dealerSeat + 4) % 4 : seat;
+    const label = `${seatWindName(sw)} · ${t('seatLabel', { n: seat + 1 })}`;
+    $('curtainTitle').textContent = t('passCurtainTitle', { name: label });
     $('curtainDesc').textContent = t('passCurtainDesc');
     c.hidden = false;
   }
@@ -801,6 +821,9 @@
     $('mEvalBtn').setAttribute('aria-pressed', String(active));
     const pill = $('evalStatusTag');
     pill.classList.toggle('on', active);
+    pill.setAttribute('aria-pressed', String(active));
+    pill.disabled = !allowed;
+    pill.title = t('evalBtn');
     pill.textContent = !allowed ? t('evalLocked') : active ? t('evalOn') : t('evalOff');
 
     const body = $('evalBody');
@@ -1165,26 +1188,30 @@
     box.hidden = false;
     if (mode === 'solo') {
       box.innerHTML = [0, 1, 2, 3].map(s => {
+        const sw = state ? (s - state.dealerSeat + 4) % 4 : s;
+        const compass = seatWindName(sw);
         if (s === 0) {
           return '<div class="seat-cfg-row"><span>' + t('seatLabel', { n: 1 }) + '</span>' +
-            '<span class="seat-cfg-fixed">' + t('you') + ' (' + t('human') + ')</span></div>';
+            '<span class="seat-cfg-fixed">' + t('seatYou', { seat: compass }) + ' (' + t('human') + ')</span></div>';
         }
-        return '<div class="seat-cfg-row"><span>' + t('seatLabel', { n: s + 1 }) + ' (' + t('ai') + ')</span>' +
+        return '<div class="seat-cfg-row"><span>' + compass + ' (' + t('ai') + ')</span>' +
           '<select class="ctrl-select" data-seat-lv="' + s + '">' +
           [1, 2, 3, 4, 5, 6].map(lv => '<option value="' + lv + '"' + (seatLevels[s] === lv ? ' selected' : '') + '>Lv.' + lv + '</option>').join('') +
           '</select></div>';
       }).join('');
       return;
     }
-    box.innerHTML = [0, 1, 2, 3].map(s =>
-      '<div class="seat-cfg-row"><span>' + t('seatLabel', { n: s + 1 }) + '</span>' +
+    box.innerHTML = [0, 1, 2, 3].map(s => {
+      const sw = state ? (s - state.dealerSeat + 4) % 4 : s;
+      const compass = seatWindName(sw);
+      return '<div class="seat-cfg-row"><span>' + compass + '</span>' +
       '<select class="ctrl-select" data-seat-type="' + s + '">' +
       '<option value="human"' + (seatTypes[s] === 'human' ? ' selected' : '') + '>' + t('human') + '</option>' +
       '<option value="ai"' + (seatTypes[s] === 'ai' ? ' selected' : '') + '>' + t('ai') + '</option></select>' +
       '<select class="ctrl-select" data-seat-lv="' + s + '">' +
       [1, 2, 3, 4, 5, 6].map(lv => '<option value="' + lv + '"' + (seatLevels[s] === lv ? ' selected' : '') + '>Lv.' + lv + '</option>').join('') +
-      '</select></div>'
-    ).join('');
+      '</select></div>';
+    }).join('');
   }
 
   function readRulesFromDialog() {
@@ -1396,6 +1423,12 @@
     });
     $('shareBtn').addEventListener('click', openShareDialog);
     $('resultShareBtn').addEventListener('click', openShareDialog);
+    $('resultCloseBtn').addEventListener('click', () => {
+      resultDismissed = true;
+      $('roundResult').hidden = true;
+      renderActionsAndClaims();
+    });
+    $('modeBadge').addEventListener('click', () => { syncModeDialogFromState(); $('modeDialog').showModal(); });
     $('help').addEventListener('click', () => $('helpDialog').showModal());
 
     $('tileIndexToggle').addEventListener('click', () => {
@@ -1505,6 +1538,7 @@
     $('mUndoBtn').addEventListener('click', handleUndo);
     $('mRedoBtn').addEventListener('click', handleRedo);
     $('evalToggleBtn').addEventListener('click', toggleEval);
+    $('evalStatusTag').addEventListener('click', toggleEval);
     $('mEvalBtn').addEventListener('click', toggleEval);
     $('newRoundBtn').addEventListener('click', requestNewRound);
     $('mNewBtn').addEventListener('click', requestNewRound);

@@ -93,3 +93,15 @@ node ..\webapp-kit\tools\publish-app.mjs hongkong-mahjong --publish --queue
   - `node ..\webapp-kit\tools\stability-smoke.mjs hongkong-mahjong`：5/5 gates PASS
   - `node tools/test-e2e-edge.mjs`：桌機 `1280×800` / 手機 `390×844` 均 0px 溢出、P2P 4 分頁隱私、離線 `file://`、0 errors PASS
   - `node tools/test-crypto-p2p.mjs`：PASS
+
+## 版面與互動規範對齊（2026-12-27）
+- **對齊項目**（依最新修訂 `POKER-GAME-SPEC.md` / `MAHJONG-GAME-SPEC.md`，未更動 `version.js`、`hkmj-core.js`、`hkmj-ai.js`）：
+  1. **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**：採 CSS Grid ＋ `.workspace { display: contents }` 將 `.topbar` 收進右側欄（`308px–344px`）最上方（零重複 DOM `id`、不影響手機頂列）；修正 `@media (min-width: 960px)` 覆寫順序後，左側牌桌自適應放大牌面（`1280×800` 下手牌寬 `58px`、牌河 `29×39px`、副露 `23×31px`，0px 溢出）。
+  2. **四家門風方位一致標示（18 語系）**：新增 `seatEast` / `seatSouth` / `seatWest` / `seatNorth` / `seatYou` 全 18 語系翻譯（並將 `zh-TW`/`zh-CN` 的 `north` 由「對家」統一為「北家」）；`seatDisplayName()` 改依實際門風 `(seat - dealerSeat + 4) % 4` 輸出並明確標示自身（如「東家（你）」/`East (You)`），同步覆蓋牌桌座位、計分板、牌譜紀錄、結算明細、模式設定與傳玩防偷窺遮罩，修正先前座位名稱與風位徽章不一致問題。
+  3. **按鈕活性與消滅偽按鈕**：將評估面板右上角 `#evalStatusTag` 由 `<span>` 改為可點擊切換之 `<button aria-pressed>`；將 `#modeBadge` 改為 `<button>` 開啟 `#modeDialog`；並於 `.mj-svg` / `.risk-dot` 加上 `pointer-events: none` 確保點擊命中牌按鈕。
+  4. **結算彈窗 `×` 關閉鍵**：於 `#roundResult .result-card` 右上角（支援 RTL `inset-inline-end`）新增 `#resultCloseBtn`，可先關閉結算覆蓋層檢視桌面殘餘牌面，再透過 `#reopenResultBtn` 或 `#nextHandInlineBtn` 接續。
+- **驗證結果**：
+  - `node tools/offline.mjs`：已重建離線單檔
+  - `node --test tools/verify.mjs`：16/16 PASS
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\hongkong-mahjong`：0 error(s), 0 warn(s)
+  - `node tools/test-e2e-edge.mjs`：PASS（桌機 `1280×800` 左側全高牌桌、`tileW=58px`、topbar 收進右欄、0px 溢出；手機 `390×844` 0px 溢出；四家方位與計分／結算一致；`#evalStatusTag` `<button>` 可點切換；`#resultCloseBtn` `×` 可關閉；`de`/`ar` RTL、4 分頁 P2P 隱私、`offline.html` `file://`、0 console error；並修復 `finally` 內 `process.exit(0)` 吞掉例外之問題）

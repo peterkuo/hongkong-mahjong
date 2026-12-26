@@ -6,7 +6,11 @@ import { extname, resolve, join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { createRequire } from 'node:module';
 import { isAllowedPreviewFile } from './preview.mjs';
+
+const require = createRequire(import.meta.url);
+const C = require('../hkmj-core.js');
 
 const EDGE_PATHS = [
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -120,24 +124,47 @@ try {
   await desk.client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await wait(700);
 
-  const dInfo = await desk.client.eval(`({
-    lang: document.documentElement.lang,
-    version: document.getElementById('version')?.textContent,
-    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
-    hasSide: getComputedStyle(document.querySelector('.pane-side')).display !== 'none',
-    mobileTabsHidden: getComputedStyle(document.querySelector('.mobile-tabs')).display === 'none',
-    handSvgCount: document.querySelectorAll('#playerHand svg.mj-svg').length,
-    undoText: document.getElementById('undoBtn')?.textContent,
-    fwdText: document.getElementById('redoBtn')?.textContent,
-    trackerCells: document.querySelectorAll('#tileMatrix .tm-cell').length,
-    moreAppsHref: document.getElementById('moreAppsLink')?.href,
-    feedbackHref: document.getElementById('feedbackLink')?.href
-  })`);
+  const dInfo = await desk.client.eval(`(() => {
+    const tRect = document.querySelector('.pane-table').getBoundingClientRect();
+    const hRect = document.querySelector('.topbar').getBoundingClientRect();
+    const sRect = document.querySelector('.pane-side').getBoundingClientRect();
+    return {
+      lang: document.documentElement.lang,
+      version: document.getElementById('version')?.textContent,
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      hasSide: getComputedStyle(document.querySelector('.pane-side')).display !== 'none',
+      mobileTabsHidden: getComputedStyle(document.querySelector('.mobile-tabs')).display === 'none',
+      handSvgCount: document.querySelectorAll('#playerHand svg.mj-svg').length,
+      undoText: document.getElementById('undoBtn')?.textContent,
+      fwdText: document.getElementById('redoBtn')?.textContent,
+      trackerCells: document.querySelectorAll('#tileMatrix .tm-cell').length,
+      moreAppsHref: document.getElementById('moreAppsLink')?.href,
+      feedbackHref: document.getElementById('feedbackLink')?.href,
+      tableTopAligned: Math.abs(tRect.top - hRect.top) <= 2 && tRect.bottom >= window.innerHeight - 16,
+      topbarInSidebar: Math.abs(hRect.left - sRect.left) <= 4 && hRect.right <= sRect.right + 4 && tRect.right <= hRect.left + 2,
+      seat0Name: document.getElementById('seat0Name')?.textContent,
+      seat1Name: document.getElementById('seat1Name')?.textContent,
+      seat2Name: document.getElementById('seat2Name')?.textContent,
+      seat3Name: document.getElementById('seat3Name')?.textContent,
+      sb0Name: document.querySelector('#scoreboardGrid .sb-name')?.textContent,
+      evalTagName: document.getElementById('evalStatusTag')?.tagName,
+      tileWidth: document.querySelector('#playerHand .tile-btn')?.getBoundingClientRect().width || 0
+    };
+  })()`);
   assert.equal(dInfo.lang, 'zh-TW');
   assert.match(dInfo.version, /^v\d{3,} by TaiOne$/);
   assert.equal(dInfo.overflow, false, 'Desktop horizontal overflow!');
   assert.equal(dInfo.hasSide, true);
   assert.equal(dInfo.mobileTabsHidden, true);
+  assert.equal(dInfo.tableTopAligned, true, 'Desktop left table must align with topbar top and fill viewport height!');
+  assert.equal(dInfo.topbarInSidebar, true, 'Desktop topbar must be tucked into the right sidebar!');
+  assert.ok(dInfo.tileWidth >= 50, `Desktop hand tiles should scale up comfortably, got ${dInfo.tileWidth}px`);
+  assert.equal(dInfo.seat0Name, '東家（你）', 'Player seat must show compass wind + (你)');
+  assert.equal(dInfo.seat1Name, '南家');
+  assert.equal(dInfo.seat2Name, '西家');
+  assert.equal(dInfo.seat3Name, '北家');
+  assert.equal(dInfo.sb0Name, '東家（你）', 'Scoreboard must show compass wind + (你)');
+  assert.equal(dInfo.evalTagName, 'BUTTON', '#evalStatusTag must be a clickable <button>');
   assert.equal(dInfo.handSvgCount, 14, 'HK dealer starts with 14 SVG tiles');
   assert.match(dInfo.undoText, /悔棋/);
   assert.match(dInfo.fwdText, /前進/);
@@ -162,10 +189,19 @@ try {
   await wait(120);
   assert.equal(await desk.client.eval(`window.HkmjApp.getState().undoDepth`), 1);
 
-  // Eval toggle ("◎ 評估") shows projected fan column
+  // Eval toggle ("◎ 評估") shows projected fan column + #evalStatusTag pill button toggles on/off
   await desk.client.eval(`document.getElementById('evalToggleBtn').click()`);
   await wait(200);
   assert.equal(await desk.client.eval(`document.getElementById('paneSide').dataset.sideTab`), 'eval');
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'true');
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').textContent`), '開啟');
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(140);
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'false');
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').textContent`), '關閉');
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(140);
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'true');
 
   // Corner index toggle
   await desk.client.eval(`document.getElementById('tileIndexToggle').click()`);
@@ -193,10 +229,35 @@ try {
   await desk.client.eval(`document.getElementById('ioImportBtn').click()`);
   await wait(150);
 
+  // #roundResult overlay × close button verification via ended record import
+  const endedSample = C.createNewHand({ seed: 42, dealerSeat: 0 });
+  endedSample.phase = 'ended';
+  endedSample.result = {
+    type: 'draw',
+    winners: [],
+    deltas: [0, 0, 0, 0],
+    nextDealerSeat: 0,
+    nextStreak: 1,
+    nextRoundWind: 0,
+    nextHandNumber: 1
+  };
+  const endedRec = C.exportRecordText(endedSample);
+  await desk.client.eval(`document.getElementById('ioBtn').click()`);
+  await wait(120);
+  await desk.client.eval(`document.getElementById('ioTextarea').value = ${JSON.stringify(endedRec)}; document.getElementById('ioImportBtn').click()`);
+  await wait(180);
+  assert.equal(await desk.client.eval(`document.getElementById('roundResult').hidden`), false, '#roundResult must appear on ended hand');
+  assert.equal(await desk.client.eval(`document.querySelector('#resultScores .res-sc-cell span')?.textContent`), '東家（你）', 'Result breakdown must show compass wind + (你)');
+  await desk.client.eval(`document.getElementById('resultCloseBtn').click()`);
+  await wait(120);
+  assert.equal(await desk.client.eval(`document.getElementById('roundResult').hidden`), true, '#resultCloseBtn (×) must dismiss #roundResult overlay');
+  assert.equal(await desk.client.eval(`document.getElementById('reopenResultBtn').hidden`), false, 'Reopen result button should remain visible after dismissing');
+
   // Dialog Button Liveness Audit
   for (const [id, verifyExpr] of [
     ['puzzleBtn', `document.getElementById('puzzleDialog').open`],
     ['modeBtn', `document.getElementById('modeDialog').open`],
+    ['modeBadge', `document.getElementById('modeDialog').open`],
     ['help', `document.getElementById('helpDialog').open`]
   ]) {
     await desk.client.eval(`document.querySelectorAll('dialog[open]').forEach(d=>d.close()); document.getElementById('${id}').click()`);
@@ -296,8 +357,11 @@ try {
   assert.equal(offTiles, 14, 'offline.html must render 14 playable SVG tiles via file://');
 
   assert.equal(errors.length, 0, 'Browser errors detected:\n' + errors.join('\n'));
-  console.log(`PASS e2e-edge: desktop(1280x800)=0px, mobile(390x844)=${mobHandInfo.overflow}px (2-row 14 tiles, 4 tabs), qr=${qrCheck.w}x${qrCheck.h}, undo/redo/io=OK, liveness=OK, chaos-ls=OK, de/ar=OK, p2p-4tab-privacy=OK, offline-file=OK, errors=0`);
+  console.log(`PASS e2e-edge: desktop(1280x800)=0px (full-height left table, tileW=${Math.round(dInfo.tileWidth)}px, topbar-in-sidebar), mobile(390x844)=${mobHandInfo.overflow}px (2-row 14 tiles, 4 tabs), seats=OK, eval-pill-btn=OK, result-close-x=OK, qr=${qrCheck.w}x${qrCheck.h}, undo/redo/io=OK, liveness=OK, chaos-ls=OK, de/ar=OK, p2p-4tab-privacy=OK, offline-file=OK, errors=0`);
   desk.client.close(); mob.client.close(); host.client.close(); guest.client.close(); guest2.client.close(); spec.client.close(); off.client.close();
+} catch (err) {
+  console.error(err);
+  process.exitCode = 1;
 } finally {
   try { proc.kill('SIGKILL'); } catch { /* ignore */ }
   server.close();

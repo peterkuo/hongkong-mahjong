@@ -35,7 +35,7 @@
     <header class="topbar">
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Hong Kong Mahjong</h1>
-        <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
+        <button id="modeBadge" type="button" class="mode-badge" aria-haspopup="dialog" data-text="modeSolo">Solo vs AI</button>
         <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
@@ -77,7 +77,7 @@
           <div id="seat2" class="seat seat-top" data-seat="2">
             <div class="seat-chip">
               <span class="seat-wind" id="seat2Wind">W</span>
-              <span class="seat-name" id="seat2Name">North</span>
+              <span class="seat-name" id="seat2Name">West</span>
               <span class="seat-role" id="seat2Role">AI</span>
               <span class="seat-dealer" id="seat2Dealer" hidden></span>
               <span class="seat-score" id="seat2Score" dir="ltr">0</span>
@@ -94,7 +94,7 @@
             <div id="seat1" class="seat seat-side seat-left" data-seat="1">
               <div class="seat-chip">
                 <span class="seat-wind" id="seat1Wind">S</span>
-                <span class="seat-name" id="seat1Name">West</span>
+                <span class="seat-name" id="seat1Name">South</span>
                 <span class="seat-role" id="seat1Role">AI</span>
                 <span class="seat-dealer" id="seat1Dealer" hidden></span>
                 <span class="seat-score" id="seat1Score" dir="ltr">0</span>
@@ -106,16 +106,16 @@
 
             <!-- Four-River Center Arena -->
             <div class="center-arena">
-              <div id="river2" class="river river-top" data-river-seat="2" aria-label="North discards"></div>
+              <div id="river2" class="river river-top" data-river-seat="2" aria-label="West discards"></div>
               <div class="river-mid-row">
-                <div id="river1" class="river river-left" data-river-seat="1" aria-label="West discards"></div>
+                <div id="river1" class="river river-left" data-river-seat="1" aria-label="South discards"></div>
                 <div class="compass-hub">
                   <div id="compassWind" class="compass-wind">東</div>
                   <div id="compassWall" class="compass-wall" dir="ltr">83</div>
                   <div id="compassStreak" class="compass-streak" hidden></div>
                   <div id="turnBanner" class="turn-banner" role="status" aria-live="polite">Your turn</div>
                 </div>
-                <div id="river3" class="river river-right" data-river-seat="3" aria-label="East discards"></div>
+                <div id="river3" class="river river-right" data-river-seat="3" aria-label="North discards"></div>
               </div>
               <div id="river0" class="river river-bottom" data-river-seat="0" aria-label="Your discards"></div>
             </div>
@@ -123,7 +123,7 @@
             <div id="seat3" class="seat seat-side seat-right" data-seat="3">
               <div class="seat-chip">
                 <span class="seat-wind" id="seat3Wind">N</span>
-                <span class="seat-name" id="seat3Name">East</span>
+                <span class="seat-name" id="seat3Name">North</span>
                 <span class="seat-role" id="seat3Role">AI</span>
                 <span class="seat-dealer" id="seat3Dealer" hidden></span>
                 <span class="seat-score" id="seat3Score" dir="ltr">0</span>
@@ -151,7 +151,7 @@
             <div id="seat0" class="self-meta">
               <div class="seat-chip self-chip">
                 <span class="seat-wind" id="seat0Wind">E</span>
-                <span class="seat-name" id="seat0Name">You</span>
+                <span class="seat-name" id="seat0Name">East (You)</span>
                 <span class="seat-role" id="seat0Role">Human</span>
                 <span class="seat-dealer" id="seat0Dealer" hidden></span>
                 <span class="seat-score" id="seat0Score" dir="ltr">0</span>
@@ -179,6 +179,7 @@
           <!-- End-of-Round Showdown Overlay -->
           <div id="roundResult" class="round-result" hidden>
             <div class="result-card">
+              <button id="resultCloseBtn" type="button" class="icon-btn result-close-btn" aria-label="Close">×</button>
               <h2 id="resultHeadline" class="result-title">Round Complete</h2>
               <p id="resultSub" class="result-sub"></p>
               <div id="resultCrypto" class="result-crypto" hidden></div>
@@ -255,7 +256,7 @@
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="status-pill">Off</span>
+            <button id="evalStatusTag" type="button" class="status-pill" aria-pressed="false">Off</button>
           </div>
           <div id="evalBody" class="eval-body">
             <p class="eval-empty" data-text="evalPrompt">Enable “◎ Eval” to inspect shanten, effective draws (ukeire), projected fan, deal-in risk, and recommended discards.</p>

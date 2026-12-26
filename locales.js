@@ -87,6 +87,11 @@ const messages = {
     "west": "West",
     "north": "North",
     "east": "East",
+    "seatEast": "East",
+    "seatSouth": "South",
+    "seatWest": "West",
+    "seatNorth": "North",
+    "seatYou": "{seat} (You)",
     "seatLabel": "Seat {n}",
     "human": "Human",
     "ai": "AI",
@@ -353,8 +358,13 @@ const messages = {
     "tabEval": "評估",
     "you": "你",
     "west": "西家",
-    "north": "對家",
+    "north": "北家",
     "east": "東家",
+    "seatEast": "東家",
+    "seatSouth": "南家",
+    "seatWest": "西家",
+    "seatNorth": "北家",
+    "seatYou": "{seat}（你）",
     "seatLabel": "座位 {n}",
     "human": "真人",
     "ai": "電腦",
@@ -555,7 +565,8 @@ const messages = {
       modeMenu: "☰ 模式", scoreboard: "计分板", resetScores: "归零",
       trackerTitle: "34 种牌记牌", moveRecord: "牌谱记录", recordIO: "导出／还原", puzzles: "做牌题库",
       evalTitle: "◎ 评估", tabTable: "牌桌", tabTracker: "记牌", tabRecord: "记录", tabEval: "评估",
-      you: "你", west: "西家", north: "对家", east: "东家", dealerMark: "庄",
+      you: "你", west: "西家", north: "北家", east: "东家", dealerMark: "庄",
+      seatEast: "东家", seatSouth: "南家", seatWest: "西家", seatNorth: "北家", seatYou: "{seat}（你）",
       yourTurn: "轮到你", roundComplete: "本局结束", drawGame: "流局",
       feedbackLink: "反馈问题／建议", moreApps: "查看 TaiOne 的其他应用 ↗",
       checkUpdate: "检查更新并安装", download: "下载离线 HTML",
@@ -575,6 +586,7 @@ const messages = {
       trackerTitle: "34種牌トラッカー", moveRecord: "牌譜", recordIO: "保存／読込", puzzles: "何切る",
       evalTitle: "◎ 評価", tabTable: "卓", tabTracker: "残り牌", tabRecord: "記録", tabEval: "評価",
       you: "あなた", west: "西", north: "北", east: "東", yourTurn: "あなたの手番",
+      seatEast: "東家", seatSouth: "南家", seatWest: "西家", seatNorth: "北家", seatYou: "{seat}（あなた）",
       roundComplete: "局終了", drawGame: "流局", feedbackLink: "不具合・要望を送る",
       moreApps: "TaiOne の他のアプリを見る ↗", checkUpdate: "更新を確認してインストール",
       download: "オフライン HTML を保存", fixedVersion: "この HTML はオンラインでも自動更新されません。"
@@ -587,6 +599,7 @@ const messages = {
       evalBtn: "◎ 평가", newRound: "↺ 새 판", modeMenu: "☰ 모드", scoreboard: "점수판",
       resetScores: "초기화", tabTable: "테이블", tabTracker: "패 추적", tabRecord: "기록", tabEval: "평가",
       you: "나", yourTurn: "내 차례", roundComplete: "판 종료", feedbackLink: "문제/제안 보내기",
+      seatEast: "동가", seatSouth: "남가", seatWest: "서가", seatNorth: "북가", seatYou: "{seat} (나)",
       moreApps: "TaiOne의 다른 앱 보기 ↗", checkUpdate: "업데이트 확인 및 설치",
       download: "오프라인 HTML 다운로드", fixedVersion: "이 HTML 파일은 온라인에서도 자동 업데이트되지 않습니다."
     },
@@ -596,6 +609,7 @@ const messages = {
       discard: "Descartar", pass: "Pasar", hint: "Pista", undo: "↶ Deshacer", forward: "↷ Avanzar",
       evalBtn: "◎ Eval", newRound: "↺ Nueva", modeMenu: "☰ Modo", scoreboard: "Marcador",
       tabTable: "Mesa", tabTracker: "Fichas", tabRecord: "Registro", tabEval: "Eval",
+      seatEast: "Este", seatSouth: "Sur", seatWest: "Oeste", seatNorth: "Norte", seatYou: "{seat} (Tú)",
       feedbackLink: "Informar problema o sugerencia", moreApps: "Otras apps de TaiOne ↗",
       checkUpdate: "Buscar actualizaciones e instalar", download: "Descargar HTML sin conexión",
       fixedVersion: "Este archivo HTML nunca se actualiza automáticamente, incluso en línea."
@@ -606,6 +620,7 @@ const messages = {
       discard: "Descartar", pass: "Passar", hint: "Dica", undo: "↶ Desfazer", forward: "↷ Avançar",
       evalBtn: "◎ Eval", newRound: "↺ Nova", modeMenu: "☰ Modo", scoreboard: "Placar",
       tabTable: "Mesa", tabTracker: "Peças", tabRecord: "Registro", tabEval: "Eval",
+      seatEast: "Leste", seatSouth: "Sul", seatWest: "Oeste", seatNorth: "Norte", seatYou: "{seat} (Você)",
       feedbackLink: "Relatar problema ou sugestão", moreApps: "Outros apps da TaiOne ↗",
       checkUpdate: "Verificar atualizações e instalar", download: "Baixar HTML offline",
       fixedVersion: "Este arquivo HTML nunca se atualiza sozinho, mesmo online."
@@ -616,6 +631,7 @@ const messages = {
       discard: "Défausser", pass: "Passer", hint: "Indice", undo: "↶ Annuler", forward: "↷ Avancer",
       evalBtn: "◎ Éval", newRound: "↺ Nouveau", modeMenu: "☰ Mode", scoreboard: "Score",
       tabTable: "Table", tabTracker: "Tuiles", tabRecord: "Historique", tabEval: "Éval",
+      seatEast: "Est", seatSouth: "Sud", seatWest: "Ouest", seatNorth: "Nord", seatYou: "{seat} (Vous)",
       feedbackLink: "Signaler un problème / suggestion", moreApps: "Autres applis TaiOne ↗",
       checkUpdate: "Vérifier et installer la mise à jour", download: "Télécharger le HTML hors ligne",
       fixedVersion: "Ce fichier HTML ne se met jamais à jour automatiquement, même en ligne."
@@ -626,6 +642,7 @@ const messages = {
       discard: "Abwerfen", pass: "Passen", hint: "Hinweis", undo: "↶ Zurück", forward: "↷ Vorwärts",
       evalBtn: "◎ Bewertung", newRound: "↺ Neu", modeMenu: "☰ Modus", scoreboard: "Punktestand",
       tabTable: "Tisch", tabTracker: "Zähler", tabRecord: "Protokoll", tabEval: "Bewertung",
+      seatEast: "Osten", seatSouth: "Süden", seatWest: "Westen", seatNorth: "Norden", seatYou: "{seat} (Du)",
       feedbackLink: "Problem oder Vorschlag melden", moreApps: "Weitere Apps von TaiOne ↗",
       checkUpdate: "Nach Updates suchen und installieren", download: "Offline-HTML herunterladen",
       fixedVersion: "Diese HTML-Datei aktualisiert sich auch online niemals selbst."
@@ -636,6 +653,7 @@ const messages = {
       discard: "Scarta", pass: "Passa", hint: "Suggerimento", undo: "↶ Annulla", forward: "↷ Avanti",
       evalBtn: "◎ Valuta", newRound: "↺ Nuova", modeMenu: "☰ Modalità", scoreboard: "Punteggi",
       tabTable: "Tavolo", tabTracker: "Tessere", tabRecord: "Registro", tabEval: "Valuta",
+      seatEast: "Est", seatSouth: "Sud", seatWest: "Ovest", seatNorth: "Nord", seatYou: "{seat} (Tu)",
       feedbackLink: "Segnala problema o suggerimento", moreApps: "Altre app di TaiOne ↗",
       checkUpdate: "Verifica e installa aggiornamenti", download: "Scarica HTML offline",
       fixedVersion: "Questo file HTML non si aggiorna mai automaticamente, nemmeno online."
@@ -646,6 +664,7 @@ const messages = {
       discard: "Сброс", pass: "Пас", hint: "Подсказка", undo: "↶ Назад", forward: "↷ Вперёд",
       evalBtn: "◎ Оценка", newRound: "↺ Новая", modeMenu: "☰ Режим", scoreboard: "Счёт",
       tabTable: "Стол", tabTracker: "Кости", tabRecord: "Запись", tabEval: "Оценка",
+      seatEast: "Восток", seatSouth: "Юг", seatWest: "Запад", seatNorth: "Север", seatYou: "{seat} (Вы)",
       feedbackLink: "Сообщить о проблеме / идее", moreApps: "Другие приложения TaiOne ↗",
       checkUpdate: "Проверить обновления и установить", download: "Скачать офлайн HTML",
       fixedVersion: "Этот HTML-файл никогда не обновляется сам, даже в сети."
@@ -656,6 +675,7 @@ const messages = {
       discard: "Taş At", pass: "Pas", hint: "İpucu", undo: "↶ Geri Al", forward: "↷ İleri",
       evalBtn: "◎ Analiz", newRound: "↺ Yeni", modeMenu: "☰ Mod", scoreboard: "Skor",
       tabTable: "Masa", tabTracker: "Taşlar", tabRecord: "Kayıt", tabEval: "Analiz",
+      seatEast: "Doğu", seatSouth: "Güney", seatWest: "Batı", seatNorth: "Kuzey", seatYou: "{seat} (Sen)",
       feedbackLink: "Sorun veya öneri bildir", moreApps: "TaiOne uygulamalarını keşfet ↗",
       checkUpdate: "Güncellemeleri kontrol et ve yükle", download: "Çevrimdışı HTML indir",
       fixedVersion: "Bu HTML dosyası çevrimiçi olsa bile kendini güncellemez."
@@ -666,6 +686,7 @@ const messages = {
       discard: "رمي", pass: "تخطي", hint: "تلميح", undo: "↶ تراجع", forward: "↷ للأمام",
       evalBtn: "◎ تقييم", newRound: "↺ جديد", modeMenu: "☰ الوضع", scoreboard: "النتائج",
       tabTable: "الطاولة", tabTracker: "القطع", tabRecord: "السجل", tabEval: "تقييم",
+      seatEast: "الشرق", seatSouth: "الجنوب", seatWest: "الغرب", seatNorth: "الشمال", seatYou: "{seat} (أنت)",
       feedbackLink: "الإبلاغ عن مشكلة أو اقتراح", moreApps: "تطبيقات TaiOne الأخرى ↗",
       checkUpdate: "التحقق من التحديثات والتثبيت", download: "تنزيل ملف HTML دون اتصال",
       fixedVersion: "لا يُحدَّث ملف HTML هذا تلقائيًا حتى عند الاتصال بالإنترنت."
@@ -675,6 +696,7 @@ const messages = {
       appTitle: "हांगकांग माहजोंग", share: "साझा करें", discard: "फेंकें", pass: "पास",
       hint: "संकेत", undo: "↶ पूर्ववत", forward: "↷ आगे", evalBtn: "◎ मूल्यांकन",
       tabTable: "मेज़", tabTracker: "टाइल", tabRecord: "रिकॉर्ड", tabEval: "मूल्यांकन",
+      seatEast: "पूर्व", seatSouth: "दक्षिण", seatWest: "पश्चिम", seatNorth: "उत्तर", seatYou: "{seat} (आप)",
       feedbackLink: "समस्या या सुझाव भेजें", moreApps: "TaiOne के अन्य ऐप देखें ↗",
       checkUpdate: "अपडेट जांचें और इंस्टॉल करें", download: "ऑफ़लाइन HTML डाउनलोड करें",
       fixedVersion: "यह HTML फ़ाइल ऑनलाइन रहने पर भी स्वतः अपडेट नहीं होती।"
@@ -684,6 +706,7 @@ const messages = {
       appTitle: "হংকং মাহজং", share: "শেয়ার", discard: "ফেলুন", pass: "পাস",
       hint: "ইঙ্গিত", undo: "↶ পূর্বাবস্থায়", forward: "↷ সামনে", evalBtn: "◎ মূল্যায়ন",
       tabTable: "টেবিল", tabTracker: "টাইল", tabRecord: "রেকর্ড", tabEval: "মূল্যায়ন",
+      seatEast: "পূর্ব", seatSouth: "দক্ষিণ", seatWest: "পশ্চিম", seatNorth: "উত্তর", seatYou: "{seat} (আপনি)",
       feedbackLink: "সমস্যা বা পরামর্শ জানান", moreApps: "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗",
       checkUpdate: "আপডেট যাচাই ও ইনস্টল করুন", download: "অফলাইন HTML ডাউনলোড করুন",
       fixedVersion: "এই HTML ফাইলটি অনলাইনে থাকলেও নিজে থেকে আপডেট হয় না।"
@@ -693,6 +716,7 @@ const messages = {
       appTitle: "Mahjong Hong Kong", share: "Bagikan", discard: "Buang", pass: "Lewat",
       hint: "Petunjuk", undo: "↶ Batal", forward: "↷ Maju", evalBtn: "◎ Eval",
       tabTable: "Meja", tabTracker: "Ubin", tabRecord: "Riwayat", tabEval: "Eval",
+      seatEast: "Timur", seatSouth: "Selatan", seatWest: "Barat", seatNorth: "Utara", seatYou: "{seat} (Anda)",
       feedbackLink: "Laporkan masalah / saran", moreApps: "Aplikasi TaiOne lainnya ↗",
       checkUpdate: "Periksa pembaruan dan pasang", download: "Unduh HTML luring",
       fixedVersion: "Berkas HTML ini tidak pernah memperbarui dirinya sendiri meskipun daring."
@@ -702,6 +726,7 @@ const messages = {
       appTitle: "Mạt chược Hồng Kông", share: "Chia sẻ", discard: "Đánh", pass: "Bỏ qua",
       hint: "Gợi ý", undo: "↶ Hoàn tác", forward: "↷ Tiến tới", evalBtn: "◎ Đánh giá",
       tabTable: "Bàn", tabTracker: "Quân", tabRecord: "Lịch sử", tabEval: "Đánh giá",
+      seatEast: "Đông", seatSouth: "Nam", seatWest: "Tây", seatNorth: "Bắc", seatYou: "{seat} (Bạn)",
       feedbackLink: "Báo lỗi / góp ý", moreApps: "Ứng dụng khác của TaiOne ↗",
       checkUpdate: "Kiểm tra và cài bản cập nhật", download: "Tải HTML ngoại tuyến",
       fixedVersion: "Tệp HTML này không bao giờ tự cập nhật ngay cả khi trực tuyến."
@@ -711,6 +736,7 @@ const messages = {
       appTitle: "ไพ่นกกระจอกฮ่องกง", share: "แชร์", discard: "ทิ้งไพ่", pass: "ผ่าน",
       hint: "คำแนะนำ", undo: "↶ ย้อนกลับ", forward: "↷ ถัดไป", evalBtn: "◎ ประเมิน",
       tabTable: "โต๊ะ", tabTracker: "ติดตามไพ่", tabRecord: "บันทึก", tabEval: "ประเมิน",
+      seatEast: "ตะวันออก", seatSouth: "ใต้", seatWest: "ตะวันตก", seatNorth: "เหนือ", seatYou: "{seat} (คุณ)",
       feedbackLink: "แจ้งปัญหาหรือข้อเสนอแนะ", moreApps: "แอปอื่นของ TaiOne ↗",
       checkUpdate: "ตรวจสอบและติดตั้งอัปเดต", download: "ดาวน์โหลด HTML ออฟไลน์",
       fixedVersion: "ไฟล์ HTML นี้จะไม่อัปเดตเองแม้เชื่อมต่ออินเทอร์เน็ต"
