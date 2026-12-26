@@ -272,7 +272,14 @@ const messages = {
     "pz7Title": "Defense 7: Genbutsu vs Meld Threat",
     "pz7Desc": "West has 3 open melds with two dragons. Play the 100% safe East wind.",
     "pz8Title": "Defense 8: Dead Honor vs Flush",
-    "pz8Desc": "Three White Dragons are out while West threatens a Dots flush. Discard the safe 4th White Dragon."
+    "pz8Desc": "Three White Dragons are out while West threatens a Dots flush. Discard the safe 4th White Dragon.",
+    "paceLabel": "Table pace",
+    "paceNormal": "Normal (~1s)",
+    "paceSlow": "Slow (~1.5s)",
+    "paceFast": "Fast",
+    "actAnkan": "Concealed Kong",
+    "actKakan": "Added Kong",
+    "actFlower": "Flower"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -545,7 +552,14 @@ const messages = {
     "pz7Title": "防守 7：現物防包牌",
     "pz7Desc": "西家已落三搭含雙龍，打出百分百安全的現物東風。",
     "pz8Title": "防守 8：絕張安全牌避清一色",
-    "pz8Desc": "西家副露疑似筒子清一色，場上已見三張白板，打出第四張最穩妥。"
+    "pz8Desc": "西家副露疑似筒子清一色，場上已見三張白板，打出第四張最穩妥。",
+    "paceLabel": "出牌節奏",
+    "paceNormal": "標準（約 1 秒）",
+    "paceSlow": "慢速（約 1.5 秒）",
+    "paceFast": "快速",
+    "actAnkan": "暗槓",
+    "actKakan": "加槓",
+    "actFlower": "補花"
   }
 };
 
@@ -773,3 +787,35 @@ function detectLanguage(list, single) {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { messages, detectLanguage };
 }
+
+if (messages["zh-CN"]) Object.assign(messages["zh-CN"], {"paceLabel":"出牌节奏","paceNormal":"标准（约 1 秒）","paceSlow":"慢速（约 1.5 秒）","paceFast":"快速","actAnkan":"暗杠","actKakan":"加杠","actFlower":"补花"});
+
+if (messages["ja"]) Object.assign(messages["ja"], {"paceLabel":"進行ペース","paceNormal":"標準（約1秒）","paceSlow":"ゆっくり（約1.5秒）","paceFast":"速い","actAnkan":"暗槓","actKakan":"加槓","actFlower":"花牌"});
+
+if (messages["ko"]) Object.assign(messages["ko"], {"paceLabel":"진행 속도","paceNormal":"보통 (~1초)","paceSlow":"느리게 (~1.5초)","paceFast":"빠르게","actAnkan":"안깡","actKakan":"가깡","actFlower":"화패"});
+
+if (messages["es"]) Object.assign(messages["es"], {"paceLabel":"Ritmo de mesa","paceNormal":"Normal (~1s)","paceSlow":"Lento (~1.5s)","paceFast":"Rápido","actAnkan":"Kong oculto","actKakan":"Kong añadido","actFlower":"Flor"});
+
+if (messages["pt"]) Object.assign(messages["pt"], {"paceLabel":"Ritmo da mesa","paceNormal":"Normal (~1s)","paceSlow":"Lento (~1,5s)","paceFast":"Rápido","actAnkan":"Kong oculto","actKakan":"Kong extra","actFlower":"Flor"});
+
+if (messages["fr"]) Object.assign(messages["fr"], {"paceLabel":"Rythme de jeu","paceNormal":"Normal (~1s)","paceSlow":"Lent (~1,5s)","paceFast":"Rapide","actAnkan":"Kong caché","actKakan":"Kong ajouté","actFlower":"Fleur"});
+
+if (messages["de"]) Object.assign(messages["de"], {"paceLabel":"Spieltempo","paceNormal":"Normal (~1s)","paceSlow":"Langsam (~1,5s)","paceFast":"Schnell","actAnkan":"Verdeckter Kong","actKakan":"Erweiterter Kong","actFlower":"Blume"});
+
+if (messages["it"]) Object.assign(messages["it"], {"paceLabel":"Ritmo di gioco","paceNormal":"Normale (~1s)","paceSlow":"Lento (~1,5s)","paceFast":"Veloce","actAnkan":"Kong coperto","actKakan":"Kong aggiunto","actFlower":"Fiore"});
+
+if (messages["ru"]) Object.assign(messages["ru"], {"paceLabel":"Темп игры","paceNormal":"Обычный (~1с)","paceSlow":"Медленно (~1.5с)","paceFast":"Быстро","actAnkan":"Скрытый конг","actKakan":"Доп. конг","actFlower":"Цветок"});
+
+if (messages["tr"]) Object.assign(messages["tr"], {"paceLabel":"Oyun temposu","paceNormal":"Normal (~1sn)","paceSlow":"Yavaş (~1.5sn)","paceFast":"Hızlı","actAnkan":"Gizli Kong","actKakan":"Ek Kong","actFlower":"Çiçek"});
+
+if (messages["ar"]) Object.assign(messages["ar"], {"paceLabel":"إيقاع اللعب","paceNormal":"عادي (~1ث)","paceSlow":"بطيء (~1.5ث)","paceFast":"سريع","actAnkan":"كونغ مخفي","actKakan":"كونغ مضاف","actFlower":"زهرة"});
+
+if (messages["hi"]) Object.assign(messages["hi"], {"paceLabel":"खेल की गति","paceNormal":"सामान्य (~1से)","paceSlow":"धीमी (~1.5से)","paceFast":"तेज़","actAnkan":"गुप्त कोंग","actKakan":"अतिरिक्त कोंग","actFlower":"फूल"});
+
+if (messages["bn"]) Object.assign(messages["bn"], {"paceLabel":"Table pace","paceNormal":"Normal (~1s)","paceSlow":"Slow (~1.5s)","paceFast":"Fast","actAnkan":"Concealed Kong","actKakan":"Added Kong","actFlower":"Flower"});
+
+if (messages["id"]) Object.assign(messages["id"], {"paceLabel":"Tempo permainan","paceNormal":"Normal (~1d)","paceSlow":"Lambat (~1,5d)","paceFast":"Cepat","actAnkan":"Kong tertutup","actKakan":"Kong tambah","actFlower":"Bunga"});
+
+if (messages["vi"]) Object.assign(messages["vi"], {"paceLabel":"Nhịp đánh bài","paceNormal":"Chuẩn (~1s)","paceSlow":"Chậm (~1.5s)","paceFast":"Nhanh","actAnkan":"Càng kín","actKakan":"Càng thêm","actFlower":"Hoa"});
+
+if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหวะการเล่น","paceNormal":"ปกติ (~1วิ)","paceSlow":"ช้า (~1.5วิ)","paceFast":"เร็ว","actAnkan":"กังปิด","actKakan":"กังเพิ่ม","actFlower":"ไพ่ดอกไม้"});

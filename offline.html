@@ -356,9 +356,26 @@ html[data-felt="linen"] .table-chip-btn[aria-pressed="true"] { color: #1f4d35; b
 .seat-side {
   justify-content: center;
   gap: 4px;
-  overflow: hidden;
+  overflow: visible;
 }
+.seat { position: relative; }
+.self-zone { position: relative; }
+.seat-back-count {
+  display: none;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid var(--felt-border);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--felt-ink);
+  font-variant-numeric: tabular-nums;
+}
+.seat-back-count .mj-mini-back { width: 11px; height: 15px; }
 .center-arena {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -369,7 +386,7 @@ html[data-felt="linen"] .table-chip-btn[aria-pressed="true"] { color: #1f4d35; b
   border-radius: 10px;
   background: rgba(0, 0, 0, 0.1);
   border: 1px dashed var(--felt-border);
-  overflow: hidden;
+  overflow: visible;
 }
 html[data-felt="linen"] .center-arena { background: rgba(255, 255, 255, 0.25); }
 .river-mid-row {
@@ -402,7 +419,109 @@ html[data-felt="linen"] .center-arena { background: rgba(255, 255, 255, 0.25); }
   outline: 2px solid #59c983;
   border-radius: 3px;
 }
-.river-tile.claimed { opacity: 0.38; }
+.river-tile.claimed {
+  opacity: 0.58;
+  filter: grayscale(0.78) brightness(0.68) contrast(0.92);
+  outline: 1px dashed rgba(255, 255, 255, 0.58);
+  outline-offset: -1px;
+  border-radius: 3px;
+}
+html[data-felt="linen"] .river-tile.claimed {
+  outline-color: rgba(44, 42, 38, 0.55);
+  filter: grayscale(0.75) brightness(0.8);
+}
+.meld-tile { position: relative; display: inline-block; flex: 0 0 auto; }
+.called-tile {
+  border-radius: 4px;
+  outline: 2px solid #e6a832;
+  outline-offset: -1px;
+  filter: sepia(0.32) saturate(1.42) brightness(1.03);
+}
+.called-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: rgba(240, 185, 58, 0.24);
+  pointer-events: none;
+}
+.meld-group.meld-fresh {
+  border-color: #f4c85b;
+  box-shadow: 0 0 0 2px rgba(244, 200, 91, 0.65), 0 0 12px rgba(244, 200, 91, 0.45);
+  animation: mjMeldPulse 1.1s ease-out;
+}
+@keyframes mjMeldPulse {
+  0% { transform: scale(1.16); }
+  45% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.discard-pop {
+  position: absolute;
+  z-index: 14;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px 3px;
+  border-radius: 10px;
+  background: rgba(18, 28, 24, 0.86);
+  border: 2px solid #f0c969;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+  animation: mjPopIn 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+.discard-pop[hidden] { display: none; }
+.discard-pop-tile { width: 58px; height: 78px; }
+.discard-pop-label { font-size: 0.72rem; font-weight: 800; color: #fff8e6; white-space: nowrap; }
+.discard-pop.pos-0 { left: 50%; bottom: 6px; transform: translateX(-50%); }
+.discard-pop.pos-2 { left: 50%; top: 6px; transform: translateX(-50%); }
+.discard-pop.pos-1 { left: 8px; top: 50%; transform: translateY(-50%); }
+.discard-pop.pos-3 { right: 8px; top: 50%; transform: translateY(-50%); }
+
+.seat-callout {
+  position: absolute;
+  z-index: 16;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  background: rgba(16, 24, 21, 0.9);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.46);
+  animation: mjPopIn 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  max-width: min(88vw, 310px);
+}
+.seat-callout[hidden] { display: none; }
+.seat-callout.pos-0 { left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); }
+.seat-callout.pos-2 { left: 50%; top: calc(100% + 2px); transform: translateX(-50%); }
+.seat-callout.pos-1 { left: 4px; top: 50%; transform: translateY(-50%); }
+.seat-callout.pos-3 { right: 4px; top: 50%; transform: translateY(-50%); }
+.callout-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-size: 0.98rem;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.callout-stamp.kind-chi { background: #1e7d5e; border: 1.5px solid #7ee0be; }
+.callout-stamp.kind-pong { background: #c57810; border: 1.5px solid #f7d586; }
+.callout-stamp.kind-kong { background: #2c5aa0; border: 1.5px solid #96c0fa; }
+.callout-stamp.kind-hu { background: #b82520; border: 1.5px solid #ffd26e; }
+.callout-stamp.kind-flower { background: #9b3d6f; border: 1.5px solid #f2b5d4; }
+.callout-meld { display: inline-flex; align-items: center; gap: 2px; }
+.callout-meld .meld-tile { width: 38px; height: 51px; }
+@keyframes mjPopIn {
+  0% { opacity: 0; scale: 0.82; }
+  100% { opacity: 1; scale: 1; }
+}
 
 .compass-hub {
   min-width: 96px;
@@ -1071,19 +1190,22 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
     padding-top: 8px;
   }
   .table-felt {
-    padding: 10px 12px;
-    gap: 6px;
+    padding: 8px 10px;
+    gap: 5px;
+    overflow: hidden;
   }
   .table-mid {
-    grid-template-columns: minmax(82px, 128px) minmax(0, 1fr) minmax(82px, 128px);
-    gap: 8px;
+    grid-template-columns: minmax(112px, 168px) minmax(0, 1fr) minmax(112px, 168px);
+    gap: 6px;
   }
-  .seat-backs.vertical { max-width: 112px; }
-  .mj-mini-back { width: 14px; height: 19px; }
-  .mj-tile-sm { width: 23px; height: 31px; }
-  .river-tile { width: 29px; height: 39px; }
-  .river-left, .river-right { max-height: none; }
-  .compass-hub { min-width: 108px; max-width: 148px; padding: 8px 10px; }
+  .seat-backs.vertical { max-width: 152px; }
+  .mj-mini-back { width: 16px; height: 22px; }
+  .mj-tile-sm { width: clamp(28px, 2.4vw, 36px); height: auto; aspect-ratio: 3 / 4; }
+  .river-tile { width: clamp(33px, 2.85vw, 42px); height: auto; aspect-ratio: 3 / 4; }
+  .river-left, .river-right { max-height: 260px; overflow-y: auto; }
+  .compass-hub { min-width: 96px; max-width: 130px; padding: 7px 9px; }
+  .discard-pop-tile { width: 64px; height: 86px; }
+  .callout-meld .meld-tile { width: 42px; height: 56px; }
   .compass-wind { font-size: 1.3rem; }
   .compass-wall { font-size: 0.78rem; }
   .turn-banner { font-size: 0.78rem; }
@@ -1137,20 +1259,27 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
   .workspace[data-tab="record"] .panel-record,
   .workspace[data-tab="eval"] .panel-eval { display: flex; }
 
-  .table-felt { padding: 5px 5px 6px; border-radius: 10px; gap: 3px; }
+  .table-felt { padding: 5px 5px 6px; border-radius: 10px; gap: 3px; overflow: hidden; }
   .seat-chip { padding: 1px 6px; gap: 4px; font-size: 0.68rem; }
   .seat-name { max-width: 82px; }
   .seat-role { display: none; }
   .status-pill { min-height: 32px; padding: 2px 10px; }
-  .table-mid { grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 3px; }
-  .seat-backs.vertical { max-width: 52px; }
-  .mj-mini-back { width: 9px; height: 12px; }
-  .mj-tile-sm { width: 17px; height: 23px; }
-  .river-tile { width: 19px; height: 25px; }
-  .compass-hub { min-width: 68px; max-width: 90px; padding: 4px 5px; }
-  .compass-wind { font-size: 0.92rem; }
-  .compass-wall { font-size: 0.66rem; }
-  .turn-banner { font-size: 0.64rem; }
+  .table-mid { grid-template-columns: 74px minmax(0, 1fr) 74px; gap: 3px; }
+  .seat-backs.vertical { display: none; }
+  .seat-back-count { display: inline-flex; }
+  .mj-mini-back { width: 10px; height: 14px; }
+  .mj-tile-sm { width: 24px; height: 32px; }
+  .river-tile { width: 26px; height: 35px; }
+  .river-left, .river-right { max-height: 175px; overflow-y: auto; }
+  .compass-hub { min-width: 56px; max-width: 76px; padding: 3px 4px; }
+  .compass-wind { font-size: 0.88rem; }
+  .compass-wall { font-size: 0.64rem; }
+  .turn-banner { font-size: 0.62rem; }
+  .discard-pop-tile { width: 48px; height: 64px; }
+  .discard-pop-label { font-size: 0.66rem; }
+  .seat-callout { padding: 3px 6px; gap: 4px; }
+  .callout-stamp { font-size: 0.84rem; padding: 2px 7px; }
+  .callout-meld .meld-tile { width: 28px; height: 38px; }
 
   .mobile-quick-bar {
     display: grid;
@@ -1228,7 +1357,7 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Hong Kong Mahjong</h1>
         <button id="modeBadge" type="button" class="mode-badge" aria-haspopup="dialog" data-text="modeSolo">Solo vs AI</button>
-        <span id="version" class="version-tag" dir="ltr">v003 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v004 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -1279,6 +1408,7 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
               <div class="seat-melds" id="seat2Melds"></div>
             </div>
             <div class="seat-backs" id="seat2Backs" aria-hidden="true"></div>
+            <div id="seat2Callout" class="seat-callout pos-2" hidden aria-hidden="true"></div>
           </div>
 
           <!-- Middle Row: Left Seat (Seat 1), Center Compass & Rivers, Right Seat (Seat 3) -->
@@ -1294,6 +1424,8 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
               <div class="seat-flowers" id="seat1Flowers"></div>
               <div class="seat-melds" id="seat1Melds"></div>
               <div class="seat-backs vertical" id="seat1Backs" aria-hidden="true"></div>
+              <span id="seat1BackCount" class="seat-back-count" aria-hidden="true"></span>
+              <div id="seat1Callout" class="seat-callout pos-1" hidden aria-hidden="true"></div>
             </div>
 
             <!-- Four-River Center Arena -->
@@ -1310,6 +1442,7 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
                 <div id="river3" class="river river-right" data-river-seat="3" aria-label="North discards"></div>
               </div>
               <div id="river0" class="river river-bottom" data-river-seat="0" aria-label="Your discards"></div>
+              <div id="discardPop" class="discard-pop" hidden aria-hidden="true"></div>
             </div>
 
             <div id="seat3" class="seat seat-side seat-right" data-seat="3">
@@ -1323,6 +1456,8 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
               <div class="seat-flowers" id="seat3Flowers"></div>
               <div class="seat-melds" id="seat3Melds"></div>
               <div class="seat-backs vertical" id="seat3Backs" aria-hidden="true"></div>
+              <span id="seat3BackCount" class="seat-back-count" aria-hidden="true"></span>
+              <div id="seat3Callout" class="seat-callout pos-3" hidden aria-hidden="true"></div>
             </div>
           </div>
 
@@ -1340,6 +1475,7 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
 
           <!-- Self Hand & Melds Zone -->
           <div class="self-zone">
+            <div id="seat0Callout" class="seat-callout pos-0" hidden aria-hidden="true"></div>
             <div id="seat0" class="self-meta">
               <div class="seat-chip self-chip">
                 <span class="seat-wind" id="seat0Wind">E</span>
@@ -1687,6 +1823,13 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
               <option value="dark" data-text="feltDark">Low-Glare Dark</option>
             </select>
           </label>
+          <label class="field-check"><span data-text="paceLabel">Table pace</span>
+            <select id="helpPaceSelect" class="ctrl-select">
+              <option value="normal" data-text="paceNormal">Normal (~1s)</option>
+              <option value="slow" data-text="paceSlow">Slow (~1.5s)</option>
+              <option value="fast" data-text="paceFast">Fast</option>
+            </select>
+          </label>
           <label class="switch-row"><input id="helpIndexToggle" type="checkbox" checked><span data-text="showIndex">Corner numeric/letter index</span></label>
         </div>
       </section>
@@ -1725,7 +1868,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
-        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=hongkong-mahjong&amp;v=v003&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion</a>
+        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=hongkong-mahjong&amp;v=v004&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
@@ -1746,7 +1889,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -2023,7 +2166,14 @@ const messages = {
     "pz7Title": "Defense 7: Genbutsu vs Meld Threat",
     "pz7Desc": "West has 3 open melds with two dragons. Play the 100% safe East wind.",
     "pz8Title": "Defense 8: Dead Honor vs Flush",
-    "pz8Desc": "Three White Dragons are out while West threatens a Dots flush. Discard the safe 4th White Dragon."
+    "pz8Desc": "Three White Dragons are out while West threatens a Dots flush. Discard the safe 4th White Dragon.",
+    "paceLabel": "Table pace",
+    "paceNormal": "Normal (~1s)",
+    "paceSlow": "Slow (~1.5s)",
+    "paceFast": "Fast",
+    "actAnkan": "Concealed Kong",
+    "actKakan": "Added Kong",
+    "actFlower": "Flower"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -2296,7 +2446,14 @@ const messages = {
     "pz7Title": "防守 7：現物防包牌",
     "pz7Desc": "西家已落三搭含雙龍，打出百分百安全的現物東風。",
     "pz8Title": "防守 8：絕張安全牌避清一色",
-    "pz8Desc": "西家副露疑似筒子清一色，場上已見三張白板，打出第四張最穩妥。"
+    "pz8Desc": "西家副露疑似筒子清一色，場上已見三張白板，打出第四張最穩妥。",
+    "paceLabel": "出牌節奏",
+    "paceNormal": "標準（約 1 秒）",
+    "paceSlow": "慢速（約 1.5 秒）",
+    "paceFast": "快速",
+    "actAnkan": "暗槓",
+    "actKakan": "加槓",
+    "actFlower": "補花"
   }
 };
 
@@ -2524,6 +2681,38 @@ function detectLanguage(list, single) {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { messages, detectLanguage };
 }
+
+if (messages["zh-CN"]) Object.assign(messages["zh-CN"], {"paceLabel":"出牌节奏","paceNormal":"标准（约 1 秒）","paceSlow":"慢速（约 1.5 秒）","paceFast":"快速","actAnkan":"暗杠","actKakan":"加杠","actFlower":"补花"});
+
+if (messages["ja"]) Object.assign(messages["ja"], {"paceLabel":"進行ペース","paceNormal":"標準（約1秒）","paceSlow":"ゆっくり（約1.5秒）","paceFast":"速い","actAnkan":"暗槓","actKakan":"加槓","actFlower":"花牌"});
+
+if (messages["ko"]) Object.assign(messages["ko"], {"paceLabel":"진행 속도","paceNormal":"보통 (~1초)","paceSlow":"느리게 (~1.5초)","paceFast":"빠르게","actAnkan":"안깡","actKakan":"가깡","actFlower":"화패"});
+
+if (messages["es"]) Object.assign(messages["es"], {"paceLabel":"Ritmo de mesa","paceNormal":"Normal (~1s)","paceSlow":"Lento (~1.5s)","paceFast":"Rápido","actAnkan":"Kong oculto","actKakan":"Kong añadido","actFlower":"Flor"});
+
+if (messages["pt"]) Object.assign(messages["pt"], {"paceLabel":"Ritmo da mesa","paceNormal":"Normal (~1s)","paceSlow":"Lento (~1,5s)","paceFast":"Rápido","actAnkan":"Kong oculto","actKakan":"Kong extra","actFlower":"Flor"});
+
+if (messages["fr"]) Object.assign(messages["fr"], {"paceLabel":"Rythme de jeu","paceNormal":"Normal (~1s)","paceSlow":"Lent (~1,5s)","paceFast":"Rapide","actAnkan":"Kong caché","actKakan":"Kong ajouté","actFlower":"Fleur"});
+
+if (messages["de"]) Object.assign(messages["de"], {"paceLabel":"Spieltempo","paceNormal":"Normal (~1s)","paceSlow":"Langsam (~1,5s)","paceFast":"Schnell","actAnkan":"Verdeckter Kong","actKakan":"Erweiterter Kong","actFlower":"Blume"});
+
+if (messages["it"]) Object.assign(messages["it"], {"paceLabel":"Ritmo di gioco","paceNormal":"Normale (~1s)","paceSlow":"Lento (~1,5s)","paceFast":"Veloce","actAnkan":"Kong coperto","actKakan":"Kong aggiunto","actFlower":"Fiore"});
+
+if (messages["ru"]) Object.assign(messages["ru"], {"paceLabel":"Темп игры","paceNormal":"Обычный (~1с)","paceSlow":"Медленно (~1.5с)","paceFast":"Быстро","actAnkan":"Скрытый конг","actKakan":"Доп. конг","actFlower":"Цветок"});
+
+if (messages["tr"]) Object.assign(messages["tr"], {"paceLabel":"Oyun temposu","paceNormal":"Normal (~1sn)","paceSlow":"Yavaş (~1.5sn)","paceFast":"Hızlı","actAnkan":"Gizli Kong","actKakan":"Ek Kong","actFlower":"Çiçek"});
+
+if (messages["ar"]) Object.assign(messages["ar"], {"paceLabel":"إيقاع اللعب","paceNormal":"عادي (~1ث)","paceSlow":"بطيء (~1.5ث)","paceFast":"سريع","actAnkan":"كونغ مخفي","actKakan":"كونغ مضاف","actFlower":"زهرة"});
+
+if (messages["hi"]) Object.assign(messages["hi"], {"paceLabel":"खेल की गति","paceNormal":"सामान्य (~1से)","paceSlow":"धीमी (~1.5से)","paceFast":"तेज़","actAnkan":"गुप्त कोंग","actKakan":"अतिरिक्त कोंग","actFlower":"फूल"});
+
+if (messages["bn"]) Object.assign(messages["bn"], {"paceLabel":"Table pace","paceNormal":"Normal (~1s)","paceSlow":"Slow (~1.5s)","paceFast":"Fast","actAnkan":"Concealed Kong","actKakan":"Added Kong","actFlower":"Flower"});
+
+if (messages["id"]) Object.assign(messages["id"], {"paceLabel":"Tempo permainan","paceNormal":"Normal (~1d)","paceSlow":"Lambat (~1,5d)","paceFast":"Cepat","actAnkan":"Kong tertutup","actKakan":"Kong tambah","actFlower":"Bunga"});
+
+if (messages["vi"]) Object.assign(messages["vi"], {"paceLabel":"Nhịp đánh bài","paceNormal":"Chuẩn (~1s)","paceSlow":"Chậm (~1.5s)","paceFast":"Nhanh","actAnkan":"Càng kín","actKakan":"Càng thêm","actFlower":"Hoa"});
+
+if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหวะการเล่น","paceNormal":"ปกติ (~1วิ)","paceSlow":"ช้า (~1.5วิ)","paceFast":"เร็ว","actAnkan":"กังปิด","actKakan":"กังเพิ่ม","actFlower":"ไพ่ดอกไม้"});
 </script>
 <script>
 /*
@@ -4983,6 +5172,7 @@ if (typeof module !== 'undefined' && module.exports) {
       }
       meld.kind = 'kong';
       meld.uids.push(extraUid);
+      meld.addedUid = extraUid;
       state.dealerFirstDiscardDone = true;
       const rep = drawFromDeadWallWithFlowers(state, seat);
       if (rep === null) return finishExhaustiveDraw(state);
@@ -5059,6 +5249,7 @@ if (typeof module !== 'undefined' && module.exports) {
       if (meld) {
         meld.kind = 'kong';
         meld.uids.push(discardUid);
+        meld.addedUid = discardUid;
       }
       state.turnPhase = 'discard';
       state.lastDiscard = null;
@@ -5091,7 +5282,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (act.type === 'kong') {
       const used = wp.hand.filter(u => T.tileType(u) === T.tileType(discardUid)).slice(0, 3);
       wp.hand = wp.hand.filter(u => !used.includes(u));
-      wp.melds.push({ kind: 'kong', tile: T.tileType(discardUid), uids: [...used, discardUid], fromSeat: discarderSeat });
+      wp.melds.push({ kind: 'kong', tile: T.tileType(discardUid), uids: [...used, discardUid], fromSeat: discarderSeat, calledUid: discardUid });
       state.log.push({ type: 'kong', seat: winner.seat, from: discarderSeat, tileType: T.tileType(discardUid) });
       state.currentTurn = winner.seat;
       state.turnPhase = 'discard';
@@ -5111,14 +5302,14 @@ if (typeof module !== 'undefined' && module.exports) {
     if (act.type === 'pong') {
       const used = wp.hand.filter(u => T.tileType(u) === T.tileType(discardUid)).slice(0, 2);
       wp.hand = wp.hand.filter(u => !used.includes(u));
-      wp.melds.push({ kind: 'pong', tile: T.tileType(discardUid), uids: [...used, discardUid], fromSeat: discarderSeat });
+      wp.melds.push({ kind: 'pong', tile: T.tileType(discardUid), uids: [...used, discardUid], fromSeat: discarderSeat, calledUid: discardUid });
       state.log.push({ type: 'pong', seat: winner.seat, from: discarderSeat, tileType: T.tileType(discardUid) });
     } else if (act.type === 'chi') {
       const used = act.useUids.slice(0, 2);
       wp.hand = wp.hand.filter(u => !used.includes(u));
       const allUids = T.sortTiles([...used, discardUid]);
       const minType = Math.min(...allUids.map(u => T.tileType(u)));
-      wp.melds.push({ kind: 'chi', tile: minType, uids: allUids, fromSeat: discarderSeat });
+      wp.melds.push({ kind: 'chi', tile: minType, uids: allUids, fromSeat: discarderSeat, calledUid: discardUid });
       state.log.push({ type: 'chi', seat: winner.seat, from: discarderSeat, tileType: minType, uid: discardUid });
     }
 
@@ -6272,6 +6463,7 @@ if (typeof module !== 'undefined' && module.exports) {
         lang: prefs.lang,
         felt: prefs.felt,
         showIndex: prefs.showIndex,
+        pace: prefs.pace,
         aiLevel: prefs.aiLevel,
         rules: state ? state.rules : prefs.rules,
         scoresSolo: prefs.scoresSolo,
@@ -6286,6 +6478,7 @@ if (typeof module !== 'undefined' && module.exports) {
     lang: saved?.lang || 'auto',
     felt: saved?.felt || 'pine',
     showIndex: saved?.showIndex !== undefined ? Boolean(saved.showIndex) : true,
+    pace: ['normal', 'slow', 'fast'].includes(saved?.pace) ? saved.pace : 'normal',
     aiLevel: saved?.aiLevel >= 1 && saved?.aiLevel <= 6 ? Number(saved.aiLevel) : 3,
     rules: C.normalizeRules(saved?.rules || C.DEFAULT_RULES),
     scoresSolo: Array.isArray(saved?.scoresSolo) && saved.scoresSolo.length === 4 ? saved.scoresSolo : [0, 0, 0, 0],
@@ -6305,6 +6498,13 @@ if (typeof module !== 'undefined' && module.exports) {
   let activeSideTab = 'tracker';
   let aiTimer = null;
   let toastTimer = null;
+  let visualTimer = null;
+  let lastVisualRoundKey = '';
+  let lastVisualLogLen = 0;
+  let activeDiscardPop = null;
+  let activeCallout = null;
+  let freshMeldRef = null;
+  let lastActionWasMeld = false;
   let pendingUndoResolver = null;
   let activeTransport = null;
   let p2pRole = 'player';
@@ -6386,6 +6586,18 @@ if (typeof module !== 'undefined' && module.exports) {
     if (it) it.checked = prefs.showIndex;
     if (hit) hit.checked = prefs.showIndex;
     if (chip) chip.setAttribute('aria-pressed', String(prefs.showIndex));
+    const hps = $('helpPaceSelect');
+    if (hps) hps.value = prefs.pace || 'normal';
+  }
+
+  function getPaceConfig() {
+    if (prefs.pace === 'slow') return { discard: 1500, claim: 1000, afterMeld: 1700, pop: 1500, callout: 1800 };
+    if (prefs.pace === 'fast') return { discard: 340, claim: 240, afterMeld: 420, pop: 650, callout: 800 };
+    return { discard: 1000, claim: 720, afterMeld: 1250, pop: 1050, callout: 1350 };
+  }
+
+  function clearVisualTimer() {
+    if (visualTimer) { clearTimeout(visualTimer); visualTimer = null; }
   }
 
   function applyLanguage() {
@@ -6525,6 +6737,7 @@ if (typeof module !== 'undefined' && module.exports) {
   function cleanup(opts) {
     const o = opts || {};
     clearAiTimer();
+    clearVisualTimer();
     resetNewRoundConfirm();
     if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
     controllerEpoch++;
@@ -6604,6 +6817,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
     savePrefs();
     renderModeBadge();
+    syncVisualCuesFromState();
     syncAllP2PPeers();
     renderAll();
     scheduleAiIfNeeded();
@@ -6624,13 +6838,137 @@ if (typeof module !== 'undefined' && module.exports) {
     if (c) c.hidden = true;
   }
 
-  function renderMeldHtml(m) {
+  function renderMeldHtml(m, opts) {
+    const o = opts || {};
+    const sizeCls = o.sizeClass || 'mj-tile-sm';
+    const calledUid = m.calledUid !== undefined ? m.calledUid
+      : (m.kind !== 'ankan' && m.kind !== 'chi' && m.fromSeat !== undefined && Array.isArray(m.uids) && m.uids.length ? m.uids[m.uids.length - 1] : null);
     const tiles = m.kind === 'ankan'
-      ? [0, 1, 2, 3].map((idx) => (idx === 1 || idx === 2)
-          ? T.renderTileSvg(m.tile, { isType: true, showIndex: prefs.showIndex, className: 'mj-tile-sm' })
-          : T.renderTileSvg(0, { faceDown: true, className: 'mj-tile-sm' }))
-      : m.uids.map(u => T.renderTileSvg(u, { showIndex: prefs.showIndex, className: 'mj-tile-sm' }));
-    return '<div class="meld-group" data-meld-type="' + m.tile + '">' + tiles.join('') + '</div>';
+      ? [0, 1, 2, 3].map((idx) => '<span class="meld-tile ' + sizeCls + '">' + ((idx === 1 || idx === 2)
+          ? T.renderTileSvg(m.tile, { isType: true, showIndex: prefs.showIndex })
+          : T.renderTileSvg(0, { faceDown: true })) + '</span>')
+      : m.uids.map(u => {
+          const isCalled = calledUid !== null && u === calledUid;
+          return '<span class="meld-tile ' + sizeCls + (isCalled ? ' called-tile' : '') + '">' +
+            T.renderTileSvg(u, { showIndex: prefs.showIndex }) + '</span>';
+        });
+    const freshCls = o.isFresh ? ' meld-fresh' : '';
+    return '<div class="meld-group' + freshCls + '" data-meld-type="' + m.tile + '">' + tiles.join('') + '</div>';
+  }
+
+  function hasLocalHumanClaimPending() {
+    return Boolean(state && state.phase === 'playing' && state.turnPhase === 'claim' &&
+      state.pendingClaims && state.pendingClaims[viewingSeat] && !state.claimDeclarations[viewingSeat] && isLocalControlSeat(viewingSeat));
+  }
+
+  function syncVisualCuesFromState() {
+    if (!state) { clearVisualTimer(); activeDiscardPop = null; activeCallout = null; freshMeldRef = null; lastActionWasMeld = false; return; }
+    const rKey = `${state.seed}:${state.handNumber}:${state.roundWind}:${state.dealerSeat}:${state.puzzleId || ''}`;
+    const logLen = Array.isArray(state.log) ? state.log.length : 0;
+    if (rKey !== lastVisualRoundKey || logLen < lastVisualLogLen) {
+      lastVisualRoundKey = rKey;
+      lastVisualLogLen = logLen;
+      activeDiscardPop = null;
+      activeCallout = null;
+      freshMeldRef = null;
+      lastActionWasMeld = false;
+      clearVisualTimer();
+      return;
+    }
+    if (logLen === lastVisualLogLen) return;
+    const newEvents = state.log.slice(lastVisualLogLen);
+    lastVisualLogLen = logLen;
+    const now = Date.now();
+    const pace = getPaceConfig();
+    let changed = false;
+
+    for (const ev of newEvents) {
+      if (!ev || !ev.type) continue;
+      if (ev.type === 'discard') {
+        activeDiscardPop = { seat: ev.seat, uid: ev.uid, tileType: T.tileType(ev.uid), at: now };
+        lastActionWasMeld = false;
+        changed = true;
+      } else if (ev.type === 'chi' || ev.type === 'pong' || ev.type === 'kong' || ev.type === 'ankan' || ev.type === 'kakan') {
+        const pl = state.players[ev.seat];
+        const mIdx = pl && pl.melds.length ? pl.melds.length - 1 : -1;
+        const mObj = mIdx >= 0 ? pl.melds[mIdx] : null;
+        const kindCss = (ev.type === 'ankan' || ev.type === 'kakan') ? 'kong' : ev.type;
+        const stampKey = ev.type === 'ankan' ? 'actAnkan' : (ev.type === 'kakan' ? 'actKakan' : ev.type);
+        activeCallout = { seat: ev.seat, kind: kindCss, stampKey, meld: mObj, at: now, persistent: false };
+        if (mIdx >= 0) freshMeldRef = { seat: ev.seat, index: mIdx, at: now };
+        activeDiscardPop = null;
+        lastActionWasMeld = true;
+        changed = true;
+      } else if (ev.type === 'flower') {
+        if (!activeCallout || activeCallout.kind === 'flower') {
+          activeCallout = { seat: ev.seat, kind: 'flower', stampKey: 'actFlower', meld: null, at: now, persistent: false };
+          changed = true;
+        }
+      } else if (ev.type === 'zimo' || ev.type === 'hu' || ev.type === 'ron') {
+        activeCallout = { seat: ev.seat, kind: 'hu', stampKey: ev.type === 'zimo' ? 'zimo' : 'hu', meld: null, at: now, persistent: true };
+        changed = true;
+      }
+    }
+    if (state.phase === 'ended' && state.result && state.result.type === 'win' && Array.isArray(state.result.winners) && state.result.winners.length) {
+      const w0 = state.result.winners[0];
+      activeCallout = { seat: w0.seat, kind: 'hu', stampKey: state.result.isZimo ? 'zimo' : 'hu', meld: null, at: now, persistent: true };
+      changed = true;
+    }
+
+    if (changed) {
+      clearVisualTimer();
+      const waitMs = Math.max(pace.pop, pace.callout);
+      visualTimer = setTimeout(() => {
+        const tNow = Date.now();
+        let needRender = false;
+        if (activeDiscardPop && !hasLocalHumanClaimPending() && (tNow - activeDiscardPop.at >= pace.pop - 40)) {
+          activeDiscardPop = null;
+          needRender = true;
+        }
+        if (activeCallout && !activeCallout.persistent && (tNow - activeCallout.at >= pace.callout - 40)) {
+          activeCallout = null;
+          freshMeldRef = null;
+          needRender = true;
+        }
+        if (needRender) renderVisualOverlays();
+      }, waitMs);
+    }
+  }
+
+  function renderVisualOverlays() {
+    const popEl = $('discardPop');
+    if (popEl) {
+      const holdClaim = hasLocalHumanClaimPending() && state.lastDiscard && !state.lastDiscard.isKakan;
+      const pop = holdClaim
+        ? { seat: state.lastDiscard.seat, uid: state.lastDiscard.uid, tileType: T.tileType(state.lastDiscard.uid) }
+        : activeDiscardPop;
+      if (pop && state && state.phase === 'playing') {
+        const rel = (pop.seat - viewingSeat + 4) % 4;
+        popEl.className = 'discard-pop pos-' + rel;
+        popEl.innerHTML =
+          '<div class="discard-pop-tile">' + T.renderTileSvg(pop.uid, { showIndex: prefs.showIndex }) + '</div>' +
+          '<div class="discard-pop-label">' + seatDisplayName(pop.seat) + ' · ' + shortTileLabel(pop.tileType) + '</div>';
+        popEl.hidden = false;
+      } else {
+        popEl.hidden = true;
+      }
+    }
+    for (let rel = 0; rel < 4; rel++) {
+      const el = $('seat' + rel + 'Callout');
+      if (!el) continue;
+      const seat = state ? (viewingSeat + rel) % 4 : -1;
+      if (activeCallout && activeCallout.seat === seat) {
+        const stampText = t(activeCallout.stampKey);
+        const meldHtml = activeCallout.meld
+          ? '<div class="callout-meld">' + renderMeldHtml(activeCallout.meld, { sizeClass: 'callout-tile' }) + '</div>'
+          : '';
+        el.className = 'seat-callout pos-' + rel;
+        el.innerHTML = '<span class="callout-stamp kind-' + activeCallout.kind + '">' + stampText + '</span>' + meldHtml;
+        el.hidden = false;
+      } else {
+        el.hidden = true;
+      }
+    }
   }
 
   function renderTable() {
@@ -6703,10 +7041,16 @@ if (typeof module !== 'undefined' && module.exports) {
         ).join('');
       }
       const meldBox = rel === 0 ? $('selfMelds') : $('seat' + rel + 'Melds');
-      if (meldBox) meldBox.innerHTML = pl.melds.map(renderMeldHtml).join('');
+      if (meldBox) {
+        meldBox.innerHTML = pl.melds.map((m, idx) =>
+          renderMeldHtml(m, { isFresh: Boolean(freshMeldRef && freshMeldRef.seat === seat && freshMeldRef.index === idx) })
+        ).join('');
+      }
       if (rel > 0) {
         const backs = $('seat' + rel + 'Backs');
         if (backs) backs.innerHTML = Array.from({ length: pl.hand.length }, () => T.renderMiniBackSvg()).join('');
+        const bc = $('seat' + rel + 'BackCount');
+        if (bc) bc.innerHTML = T.renderMiniBackSvg() + '<span>×' + pl.hand.length + '</span>';
       }
 
       const rEl = $('river' + rel);
@@ -6739,6 +7083,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
     renderSelfHand();
     renderActionsAndClaims();
+    renderVisualOverlays();
     renderRoundResult();
   }
 
@@ -7177,6 +7522,7 @@ if (typeof module !== 'undefined' && module.exports) {
       }
     }
 
+    syncVisualCuesFromState();
     syncAllP2PPeers();
     renderAll();
     scheduleAiIfNeeded();
@@ -7197,10 +7543,12 @@ if (typeof module !== 'undefined' && module.exports) {
     const epoch = controllerEpoch;
     const stateEpoch = state.controllerEpoch || 0;
 
+    const pace = getPaceConfig();
     if (state.turnPhase === 'claim') {
       const aiWaiters = Object.keys(state.pendingClaims).map(Number)
         .filter(s => !state.claimDeclarations[s] && !isHumanSeat(s));
       if (aiWaiters.length > 0 && (playMode !== 'p2p' || activeTransport?.isHost)) {
+        const delayMs = hasLocalHumanClaimPending() ? 220 : pace.claim;
         aiTimer = setTimeout(() => {
           if (epoch !== controllerEpoch || !state || state.phase !== 'playing' || (state.controllerEpoch || 0) !== stateEpoch) return;
           for (const s of aiWaiters) {
@@ -7210,13 +7558,14 @@ if (typeof module !== 'undefined' && module.exports) {
             C.submitClaimDeclaration(state, s, chosen, { skipUndo: true, controllerEpoch: stateEpoch });
           }
           afterStateChange();
-        }, 260);
+        }, delayMs);
       }
       return;
     }
 
     if (state.turnPhase === 'discard' && !isHumanSeat(state.currentTurn)) {
       if (playMode === 'p2p' && activeTransport && !activeTransport.isHost) return;
+      const delayMs = lastActionWasMeld ? pace.afterMeld : pace.discard;
       aiTimer = setTimeout(() => {
         if (epoch !== controllerEpoch || !state || state.phase !== 'playing' || state.turnPhase !== 'discard' || (state.controllerEpoch || 0) !== stateEpoch) return;
         const s = state.currentTurn;
@@ -7233,7 +7582,7 @@ if (typeof module !== 'undefined' && module.exports) {
           C.applyDiscard(state, s, uid, { skipUndo: true, controllerEpoch: stateEpoch });
         }
         afterStateChange();
-      }, 280);
+      }, delayMs);
     }
   }
 
@@ -7589,6 +7938,7 @@ if (typeof module !== 'undefined' && module.exports) {
         p2pSeat = msg.assignedSeat;
       }
       viewingSeat = p2pSeat;
+      syncVisualCuesFromState();
       renderModeBadge();
       renderAll();
       return;
@@ -7950,6 +8300,11 @@ if (typeof module !== 'undefined' && module.exports) {
 
     $('helpFeltSelect').addEventListener('change', e => { prefs.felt = e.target.value; savePrefs(); applyThemeAndIndex(); });
     $('helpIndexToggle').addEventListener('change', e => { prefs.showIndex = e.target.checked; savePrefs(); applyThemeAndIndex(); renderAll(); });
+    $('helpPaceSelect')?.addEventListener('change', e => {
+      prefs.pace = ['normal', 'slow', 'fast'].includes(e.target.value) ? e.target.value : 'normal';
+      savePrefs();
+      applyThemeAndIndex();
+    });
 
     document.querySelectorAll('.side-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => setSideTab(btn.dataset.sideTarget));
