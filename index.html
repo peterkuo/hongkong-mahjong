@@ -36,7 +36,7 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Hong Kong Mahjong</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -61,7 +61,16 @@
             <span id="ruleTag" class="rule-tag">144 · 3–13 Fan · Full</span>
             <span id="wallMeta" class="wall-meta" dir="ltr">E1 · 83</span>
             <span id="cryptoBadge" class="crypto-badge" hidden></span>
-            <button id="tileIndexToggle" type="button" class="table-chip-btn" aria-pressed="true" data-text="indexShort">1m</button>
+            <button id="tileIndexToggle" type="button" class="table-chip-btn" aria-pressed="true" data-text="indexShort" title="Toggle corner tile index">1m ID</button>
+          </div>
+
+          <!-- Quick Mobile Toolbar at top of table (keeps river-to-hand flow unobstructed) -->
+          <div class="mobile-quick-bar">
+            <button id="mUndoBtn" type="button" class="mq-btn" aria-label="Undo">↶</button>
+            <button id="mRedoBtn" type="button" class="mq-btn" aria-label="Forward">↷</button>
+            <button id="mEvalBtn" type="button" class="mq-btn" data-text="evalShort">◎</button>
+            <button id="mNewBtn" type="button" class="mq-btn" data-text="newShort">↺</button>
+            <button id="mModeBtn" type="button" class="mq-btn" data-text="modeShort">☰</button>
           </div>
 
           <!-- Top Seat (Seat 2 / Across) -->
@@ -128,20 +137,14 @@
           <!-- Compact Claim / Puzzle Banner -->
           <div id="puzzleBanner" class="puzzle-banner" hidden>
             <span id="puzzleTitle"></span>
-            <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
+            <div class="puzzle-banner-actions">
+              <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
+              <button id="puzzleNextBtn" type="button" class="mini-btn primary-mini" hidden data-text="nextPuzzle">Next →</button>
+            </div>
           </div>
 
           <div id="claimBar" class="claim-bar" hidden role="region" aria-label="Claim actions"></div>
           <div id="chiPicker" class="chi-picker" hidden></div>
-
-          <!-- Quick Mobile Toolbar inside table bottom -->
-          <div class="mobile-quick-bar">
-            <button id="mUndoBtn" type="button" class="mq-btn" aria-label="Undo">↶</button>
-            <button id="mRedoBtn" type="button" class="mq-btn" aria-label="Forward">↷</button>
-            <button id="mEvalBtn" type="button" class="mq-btn" data-text="evalShort">◎</button>
-            <button id="mNewBtn" type="button" class="mq-btn" data-text="newShort">↺</button>
-            <button id="mModeBtn" type="button" class="mq-btn" data-text="modeShort">☰</button>
-          </div>
 
           <!-- Self Hand & Melds Zone -->
           <div class="self-zone">
@@ -168,6 +171,8 @@
               <button id="kongSelfBtn" type="button" class="act-btn" hidden data-text="kong">Kong</button>
               <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
               <button id="clearSelBtn" type="button" class="act-btn subtle" data-text="deselect">Clear</button>
+              <button id="nextHandInlineBtn" type="button" class="act-btn primary" hidden data-text="nextHand">Next Hand</button>
+              <button id="reopenResultBtn" type="button" class="act-btn" hidden data-text="viewResult">View Result</button>
             </div>
           </div>
 
@@ -377,21 +382,26 @@
               <option value="1" data-text="winds1">1 Wind</option>
             </select>
           </label>
-          <label class="field-check"><span data-text="ruleIronWall">Draw wall reserve</span>
-            <select id="rIronWall" class="ctrl-select">
-              <option value="0" data-text="iron0">0 (Draw all)</option>
-              <option value="8">8 tiles</option>
-              <option value="14" data-text="iron14">14 (Iron 7)</option>
-              <option value="16">16 tiles</option>
-            </select>
-          </label>
           <label class="switch-row"><input id="rWithFlowers" type="checkbox" checked><span data-text="ruleFlowers">Flowers (144 tiles)</span></label>
-          <label class="switch-row"><input id="rFlowerMinFan" type="checkbox" checked><span data-text="ruleFlowerMinFan">Flowers count toward min fan</span></label>
-          <label class="switch-row"><input id="rAllowBaoZimo" type="checkbox" checked><span data-text="ruleBaoZimo">Bao Zimo (Self-draw penalty)</span></label>
-          <label class="switch-row"><input id="rMultiRon" type="checkbox"><span data-text="ruleMultiRon">Multiple Ron</span></label>
-          <label class="switch-row"><input id="rStreakOnDraw" type="checkbox" checked><span data-text="ruleStreakDraw">Keep dealer on draw</span></label>
-          <label class="switch-row"><input id="rAllowRenhu" type="checkbox" checked><span data-text="ruleRenhu">Renhu (Human Win)</span></label>
         </div>
+        <details class="adv-rules">
+          <summary data-text="advancedRules">Advanced rules</summary>
+          <div class="rules-grid">
+            <label class="field-check"><span data-text="ruleIronWall">Draw wall reserve</span>
+              <select id="rIronWall" class="ctrl-select">
+                <option value="0" data-text="iron0">0 (Draw all)</option>
+                <option value="8">8 tiles</option>
+                <option value="14" data-text="iron14">14 (Iron 7)</option>
+                <option value="16">16 tiles</option>
+              </select>
+            </label>
+            <label class="switch-row"><input id="rFlowerMinFan" type="checkbox" checked><span data-text="ruleFlowerMinFan">Flowers count toward min fan</span></label>
+            <label class="switch-row"><input id="rAllowBaoZimo" type="checkbox" checked><span data-text="ruleBaoZimo">Bao Zimo (Self-draw penalty)</span></label>
+            <label class="switch-row"><input id="rMultiRon" type="checkbox"><span data-text="ruleMultiRon">Multiple Ron</span></label>
+            <label class="switch-row"><input id="rStreakOnDraw" type="checkbox" checked><span data-text="ruleStreakDraw">Keep dealer on draw</span></label>
+            <label class="switch-row"><input id="rAllowRenhu" type="checkbox" checked><span data-text="ruleRenhu">Renhu (Human Win)</span></label>
+          </div>
+        </details>
       </div>
 
       <div class="form-section">
@@ -452,10 +462,14 @@
     </div>
     <div class="share-content">
       <p id="shareDesc" class="share-desc"></p>
+      <div id="shareSummaryBox" class="share-summary-box" hidden>
+        <p id="shareSummaryText" class="share-summary-text"></p>
+      </div>
       <div id="shareQrBox" class="qr-box" aria-label="QR Code"></div>
       <input id="shareUrlInput" class="text-input share-url" type="text" readonly aria-label="Share link">
       <div class="modal-actions wrap">
         <button id="shareCopyLinkBtn" type="button" class="act-btn primary" data-text="copyLink">Copy Link</button>
+        <button id="shareCopySummaryBtn" type="button" class="act-btn" hidden data-text="copySummary">Copy Result</button>
         <button id="shareCopyRecordBtn" type="button" class="act-btn" data-text="copyRecord">Copy Record</button>
         <button id="shareNativeBtn" type="button" class="act-btn" data-text="nativeShare" hidden>System Share</button>
       </div>
@@ -520,7 +534,7 @@
       <footer class="help-footer">
         <p data-text="author"></p>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=hongkong-mahjong&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion</a>
+        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=hongkong-mahjong&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>

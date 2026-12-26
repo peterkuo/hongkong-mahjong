@@ -79,3 +79,17 @@ node ..\webapp-kit\tools\publish-app.mjs hongkong-mahjong --publish --queue
   - `node ..\webapp-kit\tools\stability-lint.mjs`：0 error(s), 0 warn(s)
   - `test-properties.mjs`（60 games / 4467 steps）、`test-mutation.mjs`（12/12 KILLED）、`test-crypto-p2p.mjs`、`test-differential.mjs`（1229 checks / 0 mismatches）、`test-e2e-edge.mjs`（桌機／手機 0px、4 分頁 P2P 隱私、離線 `file://`、0 errors）全數 PASS
 - `[KNOWN_BUGS_CANDIDATE]` [資訊隔離漏濾日誌與種子] `sanitizeStateForPlayer` 若只遮蔽他家 `hand` 與清空 `wall`，卻遺漏 `seed`、根層 `lastDrawnUid`、`log` 他家摸牌 `uid` 或他家 `pendingClaims`/`claimDeclarations`，仍可還原牌序或偷窺暗牌 -> 出口層須採單一真相過濾函式同步歸零 `seed`、清空非自身 `lastDrawnUid`／`pendingClaims`／`claimDeclarations`／暗槓 `uids` 並剝離 `log` 中他家暗牌事件。
+
+## 產品評審團 Top 3 與關鍵 Bug 修繕（`v002`，2026-12-26）
+- **修繕項目**（依 `docs/REVIEW.md`，未更動 `hkmj-core.js` 與 `hkmj-ai.js` 核心演算法）：
+  1. **結算 Review 死胡同閉環**：新增 `resultDismissed` 狀態避免重繪時強行蓋回結算框，於 `.hand-actions` 動態切換 `#nextHandInlineBtn`（下一局，延續莊家／連莊／分數與 P2P SRA）與 `#reopenResultBtn`（查看結算）。
+  2. **重開鈕二次確認（R099）與 Undo 防重複加分**：牌局進行中點擊 `#newRoundBtn` / `#mNewBtn` 需於 2.8 秒內二次確認（紅底警示＋Top Layer Toast）；改以每局唯一 `currentRoundKey` 搭配 `committedRoundKeys` 去重，杜絕胡牌後 Undo 重胡灌水累計總分。
+  3. **P2P 連線保護與 `#modeDialog` 假控件清理**：延續既修之 `isHumanSeat` 遠端座位隔離與 Host 廣播，補齊 P2P 下一局 `useCrypto` 旗標、誠實修正 `#p2pLobbyBox` 文案、在 `#modeDialog` 依模式切換動態隱藏／鎖定無效座位下拉並將進階細則收進 `<details>`，且防止在 P2P 房內誤按 `#applyModeBtn` 洗掉房間（切回單機時正確釋放 transport）。
+  4. **手機首屏與視覺焦點／傳播升級（R100）**：將 `.mobile-quick-bar` 移出牌河與手牌夾層改置牌桌頂部、手機 `.act-btn`/`.tab-btn` 提升至 `44px` 熱區、主動作 `#discardBtn` 套用單一翡翠松綠強調色、桌角 `1m` 改白話（`牌號` / `1m ID`）、題庫答對補上解題理由與 `#puzzleNextBtn`（下一題）、結算分享窗新增精簡戰報卡片與 `#shareCopySummaryBtn`（複製戰報）；18 語系同步補齊。
+- **驗證結果（`v002`）**：
+  - `node tools/offline.mjs`：已重建離線單檔
+  - `node --test tools/verify.mjs`：16/16 PASS
+  - `node ..\webapp-kit\tools\stability-lint.mjs hongkong-mahjong`：0 error(s), 0 warn(s)
+  - `node ..\webapp-kit\tools\stability-smoke.mjs hongkong-mahjong`：5/5 gates PASS
+  - `node tools/test-e2e-edge.mjs`：桌機 `1280×800` / 手機 `390×844` 均 0px 溢出、P2P 4 分頁隱私、離線 `file://`、0 errors PASS
+  - `node tools/test-crypto-p2p.mjs`：PASS
