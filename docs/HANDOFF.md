@@ -105,3 +105,10 @@ node ..\webapp-kit\tools\publish-app.mjs hongkong-mahjong --publish --queue
   - `node --test tools/verify.mjs`：16/16 PASS
   - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\hongkong-mahjong`：0 error(s), 0 warn(s)
   - `node tools/test-e2e-edge.mjs`：PASS（桌機 `1280×800` 左側全高牌桌、`tileW=58px`、topbar 收進右欄、0px 溢出；手機 `390×844` 0px 溢出；四家方位與計分／結算一致；`#evalStatusTag` `<button>` 可點切換；`#resultCloseBtn` `×` 可關閉；`de`/`ar` RTL、4 分頁 P2P 隱私、`offline.html` `file://`、0 console error；並修復 `finally` 內 `process.exit(0)` 吞掉例外之問題）
+
+## Wave 2 規範對齊（`v006`，2026-12-27）
+- 對齊 `MAHJONG-GAME-SPEC.md` 與 `taiwan-mahjong` `v006` 母版金絲雀（未更動 `hkmj-core.js` / `hkmj-ai.js`）：
+  1. **`R163` 綠氈校準護眼主題**：於「？」外觀偏好新增背景與功能區護眼配色（6 組色票＋自訂 `<input type="color">`，相對亮度自動推導對比度 ≥ 7:1 文字），獨立於桌布／索引／節奏、即時生效、持久化至 `hongkong-mahjong:state:v1`、18 語系完整；深色模式下 34 張記牌矩陣、評估表、`.status-pill.on`、`.tai-tag.bao`、`.result-crypto` 與 `.app-toast` 全面 token 化，牌面 SVG 維持高對比象牙卡面。
+  2. **P2P 連線大廳收斂至 `☰ 模式`**：單機首屏維持純淨無連線按鈕，`#p2pLobbyBox` 補「連線大廳」標題與 `#p2pInviteBtn` 一鍵邀請 / QR 按鈕，保留完整 SRA 加密洗牌與逐席隔離；移除 `#modeDialog` 重複外觀區塊（R141），將 `<select id="language">` 移入「？」外觀偏好消除 `header-language-select` 警告。
+  3. **共通規範細節**：`[hidden] !important` 限縮 `@media screen`（R105）、`#appToast` 預設 `display: none` 錨定頂部安全區、`.room-input` 補 `flex-shrink: 0; max-width: 100%`、`.text-input`/`.share-url` 補 `min-width: 0`、升版 `v006` 並重建 `offline.html`；`test-e2e-edge.mjs` 補 CDP `setDownloadBehavior: deny`（R115）與連線大廳／R163 斷言。
+- **驗證結果（`v006`）**：`stability-lint`（0 error / 0 warn）、`verify.mjs`（16/16）、`test-differential.mjs`（1229 checks / 0 mismatches）、`test-properties.mjs`（60 games / 4467 steps）、`test-crypto-p2p.mjs`、`test-mutation.mjs`（12/12 KILLED）、`state-test.mjs`（1000 games / 0 errors）、`stability-smoke`（8/8 gates）、`test-e2e-edge.mjs`（0px / errors=0）全數 PASS。

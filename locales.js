@@ -273,6 +273,16 @@ const messages = {
     "pz7Desc": "West has 3 open melds with two dragons. Play the 100% safe East wind.",
     "pz8Title": "Defense 8: Dead Honor vs Flush",
     "pz8Desc": "Three White Dragons are out while West threatens a Dots flush. Discard the safe 4th White Dragon.",
+    "p2pLobbyTitle": "Online Lobby",
+    "inviteQr": "Invite / QR",
+    "shellTheme": "Background & panel eye-care tint",
+    "shellWarm": "Warm Cream",
+    "shellParchment": "Soft Parchment",
+    "shellMoss": "Forest Mist",
+    "shellStone": "Stone Gray",
+    "shellPineDark": "Pine Ink",
+    "shellWalnut": "Walnut Dark",
+    "shellCustom": "Custom color",
     "paceLabel": "Table pace",
     "paceNormal": "Normal (~1s)",
     "paceSlow": "Slow (~1.5s)",
@@ -553,6 +563,16 @@ const messages = {
     "pz7Desc": "西家已落三搭含雙龍，打出百分百安全的現物東風。",
     "pz8Title": "防守 8：絕張安全牌避清一色",
     "pz8Desc": "西家副露疑似筒子清一色，場上已見三張白板，打出第四張最穩妥。",
+    "p2pLobbyTitle": "連線大廳",
+    "inviteQr": "邀請 / QR",
+    "shellTheme": "背景與功能區護眼配色",
+    "shellWarm": "暖米白",
+    "shellParchment": "柔暖羊皮紙",
+    "shellMoss": "森霧淺綠",
+    "shellStone": "霧石淺灰",
+    "shellPineDark": "松林深墨",
+    "shellWalnut": "胡桃暗木",
+    "shellCustom": "自訂色票",
     "paceLabel": "出牌節奏",
     "paceNormal": "標準（約 1 秒）",
     "paceSlow": "慢速（約 1.5 秒）",
@@ -756,6 +776,25 @@ const messages = {
       fixedVersion: "ไฟล์ HTML นี้จะไม่อัปเดตเองแม้เชื่อมต่ออินเทอร์เน็ต"
     }
   };
+  const extraShellOverrides = {
+    "zh-CN": { "p2pLobbyTitle": "联机大厅", "inviteQr": "邀请 / QR", "shellTheme": "背景与功能区护眼配色", "shellWarm": "暖米白", "shellParchment": "柔暖羊皮纸", "shellMoss": "森雾浅绿", "shellStone": "雾石浅灰", "shellPineDark": "松林深墨", "shellWalnut": "胡桃暗木", "shellCustom": "自定义色板" },
+    "ja": { "p2pLobbyTitle": "オンラインロビー", "inviteQr": "招待 / QR", "shellTheme": "背景・パネルの目に優しい配色", "shellWarm": "ウォームクリーム", "shellParchment": "ソフトパーチメント", "shellMoss": "フォレストミスト", "shellStone": "ストーングレー", "shellPineDark": "パインインク", "shellWalnut": "ウォールナット暗木", "shellCustom": "カスタム色" },
+    "ko": { "p2pLobbyTitle": "온라인 로비", "inviteQr": "초대 / QR", "shellTheme": "배경 및 패널 눈 보호 색상", "shellWarm": "웜 크림", "shellParchment": "소프트 양피지", "shellMoss": "포레스트 미스트", "shellStone": "스톤 그레이", "shellPineDark": "파인 잉크", "shellWalnut": "월넛 다크", "shellCustom": "사용자 지정 색상" },
+    "es": { "p2pLobbyTitle": "Sala en línea", "inviteQr": "Invitar / QR", "shellTheme": "Tono suave para fondo y paneles", "shellWarm": "Crema cálido", "shellParchment": "Pergamino suave", "shellMoss": "Niebla bosque", "shellStone": "Gris piedra", "shellPineDark": "Tinta pino", "shellWalnut": "Nogal oscuro", "shellCustom": "Color personalizado" },
+    "pt": { "p2pLobbyTitle": "Lobby Online", "inviteQr": "Convidar / QR", "shellTheme": "Tom confortável de fundo e painéis", "shellWarm": "Creme quente", "shellParchment": "Pergaminho suave", "shellMoss": "Névoa floresta", "shellStone": "Cinza pedra", "shellPineDark": "Tinta pinho", "shellWalnut": "Nogueira escura", "shellCustom": "Cor personalizada" },
+    "fr": { "p2pLobbyTitle": "Salon en ligne", "inviteQr": "Inviter / QR", "shellTheme": "Teinte reposante (fond et panneaux)", "shellWarm": "Crème chaude", "shellParchment": "Parchemin doux", "shellMoss": "Brume forêt", "shellStone": "Gris pierre", "shellPineDark": "Encre pin", "shellWalnut": "Noyer sombre", "shellCustom": "Couleur personnalisée" },
+    "de": { "p2pLobbyTitle": "Online-Lobby", "inviteQr": "Einladen / QR", "shellTheme": "Augenschonender Hintergrundton", "shellWarm": "Warmes Creme", "shellParchment": "Sanftes Pergament", "shellMoss": "Waldnebel", "shellStone": "Steingrau", "shellPineDark": "Kieferntinte", "shellWalnut": "Walnuss Dunkel", "shellCustom": "Eigene Farbe" },
+    "it": { "p2pLobbyTitle": "Lobby online", "inviteQr": "Invita / QR", "shellTheme": "Tinta riposante sfondo e pannelli", "shellWarm": "Crema caldo", "shellParchment": "Pergamena morbida", "shellMoss": "Nebbia bosco", "shellStone": "Grigio pietra", "shellPineDark": "Inchiostro pino", "shellWalnut": "Noce scuro", "shellCustom": "Colore personalizzato" },
+    "ru": { "p2pLobbyTitle": "Онлайн-лобби", "inviteQr": "Пригласить / QR", "shellTheme": "Комфортный оттенок фона и панелей", "shellWarm": "Тёплый крем", "shellParchment": "Мягкий пергамент", "shellMoss": "Лесной туман", "shellStone": "Каменный серый", "shellPineDark": "Хвойная тьма", "shellWalnut": "Тёмный орех", "shellCustom": "Свой цвет" },
+    "tr": { "p2pLobbyTitle": "Çevrimiçi Lobi", "inviteQr": "Davet / QR", "shellTheme": "Göz yormayan arka plan ve panel tonu", "shellWarm": "Sıcak Krem", "shellParchment": "Yumuşak Parşömen", "shellMoss": "Orman Sisi", "shellStone": "Taş Grisi", "shellPineDark": "Çam Mürekkebi", "shellWalnut": "Koyu Ceviz", "shellCustom": "Özel renk" },
+    "ar": { "p2pLobbyTitle": "غرفة اللعب عبر الإنترنت", "inviteQr": "دعوة / QR", "shellTheme": "لون مريح للعين للخلفية واللوحات", "shellWarm": "كريمي دافئ", "shellParchment": "رقّ ناعم", "shellMoss": "ضباب الغابة", "shellStone": "رمادي حجري", "shellPineDark": "حبر الصنوبر", "shellWalnut": "جوز داكن", "shellCustom": "لون مخصص" },
+    "hi": { "p2pLobbyTitle": "ऑनलाइन लॉबी", "inviteQr": "आमंत्रित करें / QR", "shellTheme": "आँखों के लिए आरामदेह पृष्ठभूमि रंग", "shellWarm": "वॉर्म क्रीम", "shellParchment": "सॉफ़्ट पार्चमेंट", "shellMoss": "फ़ॉरेस्ट मिस्ट", "shellStone": "स्टोन ग्रे", "shellPineDark": "पाइन इंक", "shellWalnut": "डार्क वॉलनट", "shellCustom": "कस्टम रंग" },
+    "bn": { "p2pLobbyTitle": "অনলাইন লবি", "inviteQr": "আমন্ত্রণ / QR", "shellTheme": "চোখ-আরামদায়ক পটভূমি ও প্যানেল রং", "shellWarm": "ওয়ার্ম ক্রিম", "shellParchment": "সফট পার্চমেন্ট", "shellMoss": "ফরেস্ট মিস্ট", "shellStone": "স্টোন গ্রে", "shellPineDark": "পাইন ইঙ্ক", "shellWalnut": "ডার্ক ওয়ালনাট", "shellCustom": "কাস্টম রং" },
+    "id": { "p2pLobbyTitle": "Lobi Online", "inviteQr": "Undang / QR", "shellTheme": "Warna latar & panel ramah mata", "shellWarm": "Krem Hangat", "shellParchment": "Perkamen Lembut", "shellMoss": "Kabut Hutan", "shellStone": "Abu Batu", "shellPineDark": "Tinta Pinus", "shellWalnut": "Kenari Gelap", "shellCustom": "Warna kustom" },
+    "vi": { "p2pLobbyTitle": "Sảnh trực tuyến", "inviteQr": "Mời / QR", "shellTheme": "Tông màu dịu mắt nền & bảng điều khiển", "shellWarm": "Kem ấm", "shellParchment": "Giấy da dịu", "shellMoss": "Sương rừng", "shellStone": "Xám đá", "shellPineDark": "Mực thông", "shellWalnut": "Óc chó tối", "shellCustom": "Màu tùy chỉnh" },
+    "th": { "p2pLobbyTitle": "ล็อบบี้ออนไลน์", "inviteQr": "เชิญ / QR", "shellTheme": "โทนสีพื้นหลังและแผงถนอมสายตา", "shellWarm": "ครีมอุ่น", "shellParchment": "กระดาษไขนุ่ม", "shellMoss": "หมอกป่า", "shellStone": "เทาหิน", "shellPineDark": "หมึกสน", "shellWalnut": "วอลนัตเข้ม", "shellCustom": "สีกำหนดเอง" }
+  };
+  for (const [l, add] of Object.entries(extraShellOverrides)) { if (overrides[l]) Object.assign(overrides[l], add); }
   for (const [lang, ov] of Object.entries(overrides)) {
     const merged = Object.assign({}, en, ov);
     if (!merged.updates.includes(merged.checkUpdate)) {
