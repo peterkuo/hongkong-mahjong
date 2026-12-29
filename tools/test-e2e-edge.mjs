@@ -96,6 +96,34 @@ async function getJSON(u) {
   throw new Error('CDP endpoint timeout: ' + u);
 }
 
+// Check the actual random start before loading a player-dealer record for discard and layout tests.
+async function checkOpening(client) {
+  for (let i = 0; i < 80; i++) {
+    if (await client.eval(`Boolean(window.HkmjApp?.getState().phase && document.querySelector('#playerHand .tile-btn'))`)) break;
+    await wait(100);
+  }
+  const start = await client.eval(`(() => {
+    const state = window.HkmjApp.getState();
+    return { seat: state.dealerSeat, actual: state.handCount, count: document.querySelectorAll('#playerHand .tile-btn').length };
+  })()`);
+  assert.ok(Number.isInteger(start.seat) && start.seat >= 0 && start.seat < 4);
+  if (start.actual != null) assert.equal(start.count, start.actual);
+  assert.ok([13, 14].includes(start.count), "Invalid solo hand size");
+  if (start.seat === 0) assert.equal(start.count, 14);
+}
+
+async function loadDealerRecord(client) {
+  await checkOpening(client);
+  const dealer = await client.eval(`(() => {
+    const core = window.HkmjCore;
+    const hand = core.createNewHand({ seed: 251, dealerSeat: 0, initialDealerSeat: 0 });
+    document.getElementById('ioTextarea').value = core.exportRecordText(hand);
+    document.getElementById('ioImportBtn').click();
+    return window.HkmjApp.getState().dealerSeat;
+  })()`);
+  assert.equal(dealer, 0, 'Imported dealer must not be redrawn');
+}
+
 async function openTab(targetUrl) {
   const res = await fetch(`http://127.0.0.1:${debugPort}/json/new?${encodeURIComponent(targetUrl)}`, { method: 'PUT' });
   const info = await res.json();
@@ -124,6 +152,7 @@ try {
   watchErrors(desk.client, 'desktop');
   await desk.client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await wait(700);
+  await loadDealerRecord(desk.client);
 
   const dInfo = await desk.client.eval(`(() => {
     const tRect = document.querySelector('.pane-table').getBoundingClientRect();
@@ -311,6 +340,7 @@ try {
   watchErrors(mob.client, 'mobile');
   await mob.client.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await wait(700);
+  await loadDealerRecord(mob.client);
   await mob.client.eval(`window.HkmjApp.loadPuzzle('hk1-heqie-hunyise')`);
   await wait(250);
 
@@ -394,6 +424,7 @@ try {
   const off = await openTab(offUrl);
   watchErrors(off.client, 'offline');
   await wait(500);
+  await loadDealerRecord(off.client);
   const offTiles = await off.client.eval(`document.querySelectorAll('#playerHand svg.mj-svg').length`);
   assert.equal(offTiles, 14, 'offline.html must render 14 playable SVG tiles via file://');
 
