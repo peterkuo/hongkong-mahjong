@@ -804,6 +804,61 @@ const messages = {
   }
 })();
 
+// R250: virtual table points.
+{
+  const keys = ["pointTitle","pointBase","pointExample","pointInteger","pointTable","pointOK","pointEach","pointRon","pointDraw"];
+  const labels = {
+    "en": ["Virtual points","Base points","Example","Whole numbers only","Table rules","Confirm","Per player","Discard win","Self-draw"],
+    "zh-TW": ["虛擬點數","底分","試算","請輸入整數","本桌規則","確認","每人","放槍","自摸"],
+    "zh-CN": ["虚拟点数","底分","试算","请输入整数","本桌规则","确认","每人","放铳","自摸"],
+    "ja": ["仮想点数","基本点","計算例","整数を入力してください","卓のルール","確認","各自","ロン","ツモ"],
+    "ko": ["가상 점수","기본 점수","계산 예시","정수를 입력하세요","테이블 규칙","확인","1인당","론","쯔모"],
+    "es": ["Puntos virtuales","Puntos base","Ejemplo","Solo enteros","Reglas de la mesa","Confirmar","Por jugador","Por descarte","Robo propio"],
+    "pt": ["Pontos virtuais","Pontos base","Exemplo","Apenas inteiros","Regras da mesa","Confirmar","Por jogador","Por descarte","Compra própria"],
+    "fr": ["Points virtuels","Points de base","Exemple","Entiers uniquement","Règles de la table","Confirmer","Par joueur","Sur défausse","Pioche personnelle"],
+    "de": ["Virtuelle Punkte","Grundpunkte","Beispiel","Nur ganze Zahlen","Tischregeln","Bestätigen","Pro Person","Abwurf","Selbst gezogen"],
+    "it": ["Punti virtuali","Punti base","Esempio","Solo numeri interi","Regole del tavolo","Conferma","Per giocatore","Su scarto","Pesca propria"],
+    "ru": ["Виртуальные очки","Базовые очки","Пример","Только целые числа","Правила стола","Подтвердить","На игрока","Со сброса","Самовзятие"],
+    "tr": ["Sanal puanlar","Taban puan","Örnek","Yalnızca tam sayılar","Masa kuralları","Onayla","Kişi başı","Atılan taş","Kendi çekişi"],
+    "ar": ["نقاط افتراضية","النقاط الأساسية","مثال","أعداد صحيحة فقط","قواعد الطاولة","تأكيد","لكل لاعب","من رمية","سحب ذاتي"],
+    "hi": ["आभासी अंक","आधार अंक","उदाहरण","केवल पूर्णांक","मेज़ के नियम","पुष्टि करें","प्रति खिलाड़ी","छोड़ी गई टाइल","खुद निकाली टाइल"],
+    "bn": ["ভার্চুয়াল পয়েন্ট","ভিত্তি পয়েন্ট","উদাহরণ","শুধু পূর্ণসংখ্যা","টেবিলের নিয়ম","নিশ্চিত করুন","প্রতি খেলোয়াড়","ফেলা টাইল","নিজে তোলা"],
+    "id": ["Poin virtual","Poin dasar","Contoh","Bilangan bulat saja","Aturan meja","Konfirmasi","Per pemain","Dari buangan","Ambil sendiri"],
+    "vi": ["Điểm ảo","Điểm cơ bản","Ví dụ","Chỉ nhập số nguyên","Luật bàn","Xác nhận","Mỗi người","Ăn quân đánh ra","Tự bốc"],
+    "th": ["แต้มเสมือน","แต้มพื้นฐาน","ตัวอย่าง","จำนวนเต็มเท่านั้น","กติกาโต๊ะ","ยืนยัน","ต่อคน","ชนะจากไพ่ทิ้ง","จั่วเอง"]
+  };
+  for (const [lang, dict] of Object.entries(messages)) {
+    keys.forEach((key, i) => { dict[key] = labels[lang][i]; });
+  }
+}
+
+// Public wall and room information.
+{
+  const labels = {
+    "en": ["Wall break","First stack from right","Start hand","Waiting for host"],
+    "zh-TW": ["開門牆 · 右起跳過墩數","起牌牆 · 右起第幾墩","開始發牌","等待房主開局"],
+    "zh-CN": ["开门牌墙 · 从右跳过的墩数","起牌墙 · 从右第几墩","开始发牌","等待房主开局"],
+    "ja": ["開門・右から飛ばす幢数","取り出し位置・右から","対局開始","親の開始待ち"],
+    "ko": ["개문 위치","오른쪽부터 시작 위치","시작","방장 대기 중"],
+    "es": ["Corte del muro","Pila desde la derecha","Comenzar","Esperando al anfitrión"],
+    "pt": ["Corte do muro","Pilha da direita","Começar","Aguardando o anfitrião"],
+    "fr": ["Ouverture du mur","Pile depuis la droite","Commencer","En attente de l’hôte"],
+    "de": ["Mauerdurchbruch","Stapel von rechts","Spiel starten","Warte auf Gastgeber"],
+    "it": ["Apertura del muro","Pila da destra","Inizia","In attesa dell’ospite"],
+    "ru": ["Разрыв стены","Стопка справа","Начать","Ожидание ведущего"],
+    "tr": ["Duvar açıklığı","Sağdan ilk yığın","Başla","Kurucu bekleniyor"],
+    "ar": ["فتح الجدار","الرصة من اليمين","بدء اللعب","بانتظار المضيف"],
+    "hi": ["दीवार खोलें","दाईं ओर से ढेर","शुरू करें","मेज़बान की प्रतीक्षा"],
+    "bn": ["দেয়াল খোলা","ডান দিক থেকে স্তূপ","শুরু করুন","হোস্টের অপেক্ষা"],
+    "id": ["Bukaan dinding","Tumpukan dari kanan","Mulai","Menunggu tuan rumah"],
+    "vi": ["Mở tường","Chồng từ bên phải","Bắt đầu","Chờ chủ phòng"],
+    "th": ["เปิดกำแพง","กองจากขวา","เริ่มเล่น","รอเจ้าของห้อง"]
+  };
+  for (const [lang, dict] of Object.entries(messages)) {
+    [dict.wallBreak, dict.firstStack, dict.roomStart, dict.waitHost] = labels[lang];
+  }
+}
+
 function detectLanguage(list, single) {
   const candidates = Array.isArray(list) && list.length ? list : (single ? [single] : []);
   for (const raw of candidates) {

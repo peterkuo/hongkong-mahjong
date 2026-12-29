@@ -1547,6 +1547,57 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+.point-card {
+  min-inline-size: 0;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: .86rem;
+}
+.point-card legend { padding: 0 5px; font-weight: 700; }
+.point-picks { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.point-picks button {
+  flex: 1 0 auto; min-height: 44px; padding: 4px 8px;
+  background: var(--surface); color: inherit; font: inherit;
+  border: 1px solid var(--line); border-radius: 9px; cursor: pointer;
+}
+.point-picks button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -3px; font-weight: 700; }
+.point-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(104px, 100%), 1fr)); gap: 10px; }
+.point-fields label { display: grid; align-content: end; min-width: 0; gap: 4px; overflow-wrap: anywhere; }
+.point-fields input { box-sizing: border-box; width: 100%; min-height: 44px; font-size: 16px; cursor: text; font-variant-numeric: tabular-nums; }
+.point-fields input[aria-invalid="true"] { outline: 2px solid #bf4938; }
+.point-card output, .point-terms { display: block; margin-block-start: 10px; line-height: 1.55; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; white-space: pre-line; }
+.point-card:disabled { opacity: .86; }
+.point-card:disabled input { opacity: 1; color: inherit; }
+#pointNotice { padding: 18px; }
+#pointNotice h2 { font-size: 1.05rem; margin: 0; }
+#pointNotice button { margin-top: 12px; min-height: 44px; width: 100%; }
+
+button.rule-tag { font: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+button.rule-tag::after { content: " ⓘ"; }
+.wall-meta { flex-shrink: 0; font-weight: 700; }
+.compass-wind { white-space: nowrap; }
+#pointNotice { max-height: 85dvh; overflow: auto; }
+
+.point-picks:has(button:nth-child(4)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) {
+  .point-picks:has(button:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+#openingInfo {
+  flex: none; font-size: .78rem; line-height: 1.35; font-weight: 700;
+  letter-spacing: .01em; padding: 2px 6px; color: inherit;
+}
+#roomBegin { width: 100%; min-height: 44px; margin-top: 8px; }
+#roomWait { padding: 8px 0; text-align: center; }
+.table-meta-bar .rule-tag { min-width: 0; }
+@media (max-width: 480px) {
+  .table-meta-bar { gap: 3px; }
+  .table-meta-bar .crypto-badge { min-width: 0; }
+  #openingInfo { padding-inline: 3px; font-size: .72rem; }
+}
 </style>
 </head>
 <body>
@@ -1577,7 +1628,8 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
         <div class="table-felt">
           <!-- Compact Status Strip -->
           <div class="table-meta-bar">
-            <span id="ruleTag" class="rule-tag">144 · 3–13 Fan · Full</span>
+            <button type="button" class="rule-tag" id="openingInfo" aria-haspopup="dialog" hidden></button>
+            <button type="button" id="ruleTag" class="rule-tag" aria-haspopup="dialog">144 · 3–13 Fan · Full</button>
             <span id="wallMeta" class="wall-meta" dir="ltr">E1 · 83</span>
             <span id="cryptoBadge" class="crypto-badge" hidden></span>
             <button id="tileIndexToggle" type="button" class="table-chip-btn" aria-pressed="true" data-text="indexShort" title="Toggle corner tile index">1m ID</button>
@@ -1820,6 +1872,12 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
   </dialog>
 
   <!-- Mode / Rules / P2P Dialog -->
+  <dialog id="pointNotice" class="modal-dialog" aria-labelledby="pointTitle">
+    <h2 id="pointTitle" data-text="pointTable">Table rules</h2>
+    <div class="point-terms" id="pointTerms"></div>
+    <button type="button" class="act-btn primary" id="pointAccept" data-text="pointOK">Confirm</button>
+  </dialog>
+
   <dialog id="modeDialog" class="modal-dialog wide" aria-labelledby="modeDialogTitle">
     <div class="dialog-head">
       <h2 id="modeDialogTitle" data-text="modeMenu">☰ Mode &amp; Rules</h2>
@@ -1859,6 +1917,8 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
             </select>
           </div>
           <div id="p2pRoomInfo" class="p2p-room-info" hidden></div>
+          <button id="roomBegin" type="button" class="act-btn primary" hidden data-text="roomStart">Start</button>
+          <div id="roomWait" hidden data-text="waitHost"></div>
           <div class="p2p-leave-row" id="p2pLeaveRow" hidden>
             <button id="p2pInviteBtn" type="button" class="mini-btn primary-mini" data-text="inviteQr">Invite / QR</button>
             <button id="leaveToAiBtn" type="button" class="mini-btn" data-text="leaveToAi">Leave (AI Takeover)</button>
@@ -1875,6 +1935,21 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
           <button type="button" class="seg-btn" data-preset="hkChicken0_8" data-text="presetChicken">0–8 Fan Half</button>
           <button type="button" class="seg-btn" data-preset="hkNoFlower1_10" data-text="presetNoFlower">1–10 No-Flower</button>
         </div>
+        <fieldset class="point-card" id="pointCard">
+          <legend data-text="pointTitle">Virtual points</legend>
+          <div class="point-picks" id="pointPicks">
+            <button type="button" data-values="4" dir="ltr">4</button>
+            <button type="button" data-values="8" dir="ltr">8</button>
+            <button type="button" data-values="16" dir="ltr">16</button>
+            <button type="button" data-values="32" dir="ltr">32</button>
+          </div>
+          <div class="point-fields">
+            <label><span data-text="pointBase"></span>
+              <input class="ctrl-select" id="points-basePts" type="number" inputmode="numeric" min="4" max="99996" step="4" required dir="ltr" aria-describedby="pointPreview">
+            </label>
+          </div>
+          <output id="pointPreview" aria-live="polite"></output>
+        </fieldset>
         <div class="rules-grid">
           <label class="field-check"><span data-text="ruleMinFan">Minimum fan</span>
             <select id="rMinFan" class="ctrl-select">
@@ -1894,14 +1969,6 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
             <select id="rPayMode" class="ctrl-select">
               <option value="full" data-text="payFull">Full shooter (100%)</option>
               <option value="half" data-text="payHalf">Half shooter (split)</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleBasePts">Virtual base chips</span>
-            <select id="rBasePts" class="ctrl-select">
-              <option value="4">4</option>
-              <option value="8">8</option>
-              <option value="16">16</option>
-              <option value="32">32</option>
             </select>
           </label>
           <label class="field-check"><span data-text="ruleWinds">Game length</span>
@@ -2092,7 +2159,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v006';
+const RELEASE = 'v007';
 </script>
 <script>
 'use strict';
@@ -2900,6 +2967,61 @@ const messages = {
     messages[lang] = merged;
   }
 })();
+
+// R250: virtual table points.
+{
+  const keys = ["pointTitle","pointBase","pointExample","pointInteger","pointTable","pointOK","pointEach","pointRon","pointDraw"];
+  const labels = {
+    "en": ["Virtual points","Base points","Example","Whole numbers only","Table rules","Confirm","Per player","Discard win","Self-draw"],
+    "zh-TW": ["虛擬點數","底分","試算","請輸入整數","本桌規則","確認","每人","放槍","自摸"],
+    "zh-CN": ["虚拟点数","底分","试算","请输入整数","本桌规则","确认","每人","放铳","自摸"],
+    "ja": ["仮想点数","基本点","計算例","整数を入力してください","卓のルール","確認","各自","ロン","ツモ"],
+    "ko": ["가상 점수","기본 점수","계산 예시","정수를 입력하세요","테이블 규칙","확인","1인당","론","쯔모"],
+    "es": ["Puntos virtuales","Puntos base","Ejemplo","Solo enteros","Reglas de la mesa","Confirmar","Por jugador","Por descarte","Robo propio"],
+    "pt": ["Pontos virtuais","Pontos base","Exemplo","Apenas inteiros","Regras da mesa","Confirmar","Por jogador","Por descarte","Compra própria"],
+    "fr": ["Points virtuels","Points de base","Exemple","Entiers uniquement","Règles de la table","Confirmer","Par joueur","Sur défausse","Pioche personnelle"],
+    "de": ["Virtuelle Punkte","Grundpunkte","Beispiel","Nur ganze Zahlen","Tischregeln","Bestätigen","Pro Person","Abwurf","Selbst gezogen"],
+    "it": ["Punti virtuali","Punti base","Esempio","Solo numeri interi","Regole del tavolo","Conferma","Per giocatore","Su scarto","Pesca propria"],
+    "ru": ["Виртуальные очки","Базовые очки","Пример","Только целые числа","Правила стола","Подтвердить","На игрока","Со сброса","Самовзятие"],
+    "tr": ["Sanal puanlar","Taban puan","Örnek","Yalnızca tam sayılar","Masa kuralları","Onayla","Kişi başı","Atılan taş","Kendi çekişi"],
+    "ar": ["نقاط افتراضية","النقاط الأساسية","مثال","أعداد صحيحة فقط","قواعد الطاولة","تأكيد","لكل لاعب","من رمية","سحب ذاتي"],
+    "hi": ["आभासी अंक","आधार अंक","उदाहरण","केवल पूर्णांक","मेज़ के नियम","पुष्टि करें","प्रति खिलाड़ी","छोड़ी गई टाइल","खुद निकाली टाइल"],
+    "bn": ["ভার্চুয়াল পয়েন্ট","ভিত্তি পয়েন্ট","উদাহরণ","শুধু পূর্ণসংখ্যা","টেবিলের নিয়ম","নিশ্চিত করুন","প্রতি খেলোয়াড়","ফেলা টাইল","নিজে তোলা"],
+    "id": ["Poin virtual","Poin dasar","Contoh","Bilangan bulat saja","Aturan meja","Konfirmasi","Per pemain","Dari buangan","Ambil sendiri"],
+    "vi": ["Điểm ảo","Điểm cơ bản","Ví dụ","Chỉ nhập số nguyên","Luật bàn","Xác nhận","Mỗi người","Ăn quân đánh ra","Tự bốc"],
+    "th": ["แต้มเสมือน","แต้มพื้นฐาน","ตัวอย่าง","จำนวนเต็มเท่านั้น","กติกาโต๊ะ","ยืนยัน","ต่อคน","ชนะจากไพ่ทิ้ง","จั่วเอง"]
+  };
+  for (const [lang, dict] of Object.entries(messages)) {
+    keys.forEach((key, i) => { dict[key] = labels[lang][i]; });
+  }
+}
+
+// Public wall and room information.
+{
+  const labels = {
+    "en": ["Wall break","First stack from right","Start hand","Waiting for host"],
+    "zh-TW": ["開門牆 · 右起跳過墩數","起牌牆 · 右起第幾墩","開始發牌","等待房主開局"],
+    "zh-CN": ["开门牌墙 · 从右跳过的墩数","起牌墙 · 从右第几墩","开始发牌","等待房主开局"],
+    "ja": ["開門・右から飛ばす幢数","取り出し位置・右から","対局開始","親の開始待ち"],
+    "ko": ["개문 위치","오른쪽부터 시작 위치","시작","방장 대기 중"],
+    "es": ["Corte del muro","Pila desde la derecha","Comenzar","Esperando al anfitrión"],
+    "pt": ["Corte do muro","Pilha da direita","Começar","Aguardando o anfitrião"],
+    "fr": ["Ouverture du mur","Pile depuis la droite","Commencer","En attente de l’hôte"],
+    "de": ["Mauerdurchbruch","Stapel von rechts","Spiel starten","Warte auf Gastgeber"],
+    "it": ["Apertura del muro","Pila da destra","Inizia","In attesa dell’ospite"],
+    "ru": ["Разрыв стены","Стопка справа","Начать","Ожидание ведущего"],
+    "tr": ["Duvar açıklığı","Sağdan ilk yığın","Başla","Kurucu bekleniyor"],
+    "ar": ["فتح الجدار","الرصة من اليمين","بدء اللعب","بانتظار المضيف"],
+    "hi": ["दीवार खोलें","दाईं ओर से ढेर","शुरू करें","मेज़बान की प्रतीक्षा"],
+    "bn": ["দেয়াল খোলা","ডান দিক থেকে স্তূপ","শুরু করুন","হোস্টের অপেক্ষা"],
+    "id": ["Bukaan dinding","Tumpukan dari kanan","Mulai","Menunggu tuan rumah"],
+    "vi": ["Mở tường","Chồng từ bên phải","Bắt đầu","Chờ chủ phòng"],
+    "th": ["เปิดกำแพง","กองจากขวา","เริ่มเล่น","รอเจ้าของห้อง"]
+  };
+  for (const [lang, dict] of Object.entries(messages)) {
+    [dict.wallBreak, dict.firstStack, dict.roomStart, dict.waitHost] = labels[lang];
+  }
+}
 
 function detectLanguage(list, single) {
   const candidates = Array.isArray(list) && list.length ? list : (single ? [single] : []);
@@ -4280,7 +4402,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     minFan: 3,                    // 0 (雞糊) | 1 | 3 (經典三番起糊)
     maxFan: 13,                   // 8 | 10 | 13 (例牌封頂)
     payMode: 'full',              // 'full' (全銃制) | 'half' (半銃制)
-    basePts: 8,                   // 虛擬底分 (4/8/16/32，確保半銃制恆為整數)
+    basePts: 8,                   // 虛擬底分 (4 的倍數，確保半銃制恆為整數)
     winds: 4,                     // 1 (東風圈) | 2 | 4 (一將東南西北)
     ironWall: 0,                  // 0 (經典摸完) | 8 | 14 (鐵七墩) | 16
     allowBaoZimo: true,           // 包自摸（十二落抬／大三元／大四喜／清一色）
@@ -4297,13 +4419,20 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     hkNoFlower1_10: Object.assign({}, DEFAULT_RULES, { withFlowers: false, minFan: 1, maxFan: 10, basePts: 8 })
   };
 
+  function validTablePoint(key, value) {
+    if (!Number.isSafeInteger(value)) return false;
+    if (key === 'basePts') return value >= 4 && value <= 99996 && value % 4 === 0;
+    return false;
+  }
+
   function normalizeRules(r) {
     const o = Object.assign({}, DEFAULT_RULES, r || {});
     o.withFlowers = Boolean(o.withFlowers);
     o.minFan = [0, 1, 3].includes(Number(o.minFan)) ? Number(o.minFan) : 3;
     o.maxFan = [8, 10, 13].includes(Number(o.maxFan)) ? Number(o.maxFan) : 13;
     o.payMode = o.payMode === 'half' ? 'half' : 'full';
-    o.basePts = [4, 8, 16, 32].includes(Number(o.basePts)) ? Number(o.basePts) : 8;
+    if (typeof o.basePts === 'string' && /^[0-9]+$/.test(o.basePts)) o.basePts = Number(o.basePts);
+    o.basePts = validTablePoint('basePts', o.basePts) ? o.basePts : DEFAULT_RULES.basePts;
     o.winds = [1, 2, 4].includes(Number(o.winds)) ? Number(o.winds) : 4;
     o.ironWall = [0, 8, 14, 16].includes(Number(o.ironWall)) ? Number(o.ironWall) : 0;
     o.allowBaoZimo = Boolean(o.allowBaoZimo);
@@ -5068,6 +5197,36 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     };
   }
 
+  // Relative to East, seat order is counter-clockwise. The wall runs clockwise.
+  function wallOpening(dice, size, dealerSeat) {
+    if (!Array.isArray(dice) || dice.length !== 3 ||
+        !dice.every(n => Number.isInteger(n) && n >= 1 && n <= 6)) throw new RangeError('Invalid dice');
+    const total = dice.reduce((a, b) => a + b, 0);
+    const side = (total - 1) % 4;
+    const skip = total;
+    const stacks = size === 108 ? [14, 13, 14, 13] : Array(4).fill(size / 8);
+    let offset = 0;
+    for (let w = 0; w !== side; w = (w + 3) % 4) offset += stacks[w];
+    let first = side;
+    let index = skip;
+    while (index >= stacks[first]) {
+      index -= stacks[first];
+      first = (first + 3) % 4;
+    }
+    return {
+      dice: dice.slice(), side: (dealerSeat + side) % 4, skip,
+      firstSeat: (dealerSeat + first) % 4, firstStack: index + 1,
+      offset: ((offset + skip) * 2) % size
+    };
+  }
+
+  function cutWall(wall, opening) {
+    if (!opening) return wall;
+    return wall.slice(opening.offset).concat(wall.slice(0, opening.offset));
+  }
+
+
+
   function createNewHand(opts) {
     const o = opts || {};
     const rules = normalizeRules(o.rules);
@@ -5078,11 +5237,14 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     const seed = o.seed != null ? o.seed : Math.floor(Math.random() * 0xffffffff);
     const rng = createRng(seed);
 
-    const wall = o.wall ? o.wall.slice() : shuffleArray(T.buildDeckUids(rules.withFlowers), rng);
+    const uncut = o.wall ? o.wall.slice() : shuffleArray(T.buildDeckUids(rules.withFlowers), rng);
+    const opening = o.dice ? wallOpening(o.dice, uncut.length, dealerSeat) : null;
+    const wall = cutWall(uncut, opening);
     const players = [0, 1, 2, 3].map(makeInitialPlayer);
     const state = {
       rules,
       seed,
+      opening,
       roundWind,
       dealerSeat,
       initialDealerSeat: o.initialDealerSeat != null ? o.initialDealerSeat : 0,
@@ -5118,11 +5280,14 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     };
 
     // Deal 13 tiles to each seat, plus 14th to dealer
-    for (let i = 0; i < 13; i++) {
+    // Older fixtures use the original one-at-a-time order. Live tables take two stacks at a time.
+    for (let taken = 0; taken < 13;) {
+      const packet = opening ? Math.min(4, 13 - taken) : 1;
       for (let off = 0; off < 4; off++) {
-        const s = (dealerSeat + off) % 4;
-        players[s].hand.push(state.wall[state.wallStart++]);
+        const seat = (dealerSeat + off) % 4;
+        for (let j = 0; j < packet; j++) players[seat].hand.push(state.wall[state.wallStart++]);
       }
+      taken += packet;
     }
     const dealerExtra = state.wall[state.wallStart++];
     players[dealerSeat].hand.push(dealerExtra);
@@ -5569,6 +5734,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     const payload = {
       rules: state.rules,
       seed: state.seed,
+      opening: state.opening || null,
       roundWind: state.roundWind,
       dealerSeat: state.dealerSeat,
       initialDealerSeat: state.initialDealerSeat,
@@ -5831,6 +5997,8 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     DEFAULT_RULES,
     RULE_PRESETS,
     PUZZLES,
+    wallOpening,
+    validTablePoint,
     normalizeRules,
     detectPreset,
     encodeRules,
@@ -6709,7 +6877,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
         showIndex: prefs.showIndex,
         pace: prefs.pace,
         aiLevel: prefs.aiLevel,
-        rules: state ? state.rules : prefs.rules,
+        rules: prefs.rules,
         scoresSolo: prefs.scoresSolo,
         scoresMulti: prefs.scoresMulti
       };
@@ -7054,6 +7222,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   }
 
   function isLocalControlSeat(seat) {
+    if (waitingForStart && activeTransport) return false;
     if (playMode === 'p2p') return p2pRole !== 'spectator' && seat === p2pSeat && seatTypes[seat] === 'human';
     return isHumanSeat(seat);
   }
@@ -7073,6 +7242,14 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     const lang = getActiveLang();
     if (lang === 'zh-TW' || lang === 'zh-CN' || lang === 'ja') return T.tileLabel(tIdx, true);
     return T.tileCode(tIdx);
+  }
+
+  // handNumber is cumulative and includes dealer repeats. A wind has four seats.
+  function windHand(wind, dealer) {
+    const n = 1 + (dealer - (state.initialDealerSeat ?? 0) + 4) % 4;
+    const label = windLabel(wind);
+    if (getActiveLang().startsWith('zh')) return label + '一二三四'[n - 1] + '局';
+    return label + n;
   }
 
   function windLabel(w) {
@@ -7119,7 +7296,11 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
 
   function startNewHand(opts) {
     cleanup();
-    const o = opts || {};
+    const o = { ...opts };
+    const continuing = o.keepScores && state;
+    const initialDealerSeat = continuing ? (state.initialDealerSeat ?? 0) :
+      (playMode === 'solo' ? 0 : drawIndex(4));
+    if (!continuing) o.dealerSeat = initialDealerSeat;
     selectedTileUid = null;
     hintedTileUid = null;
     currentRoundProof = null;
@@ -7146,6 +7327,8 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
 
     const baseScores = o.keepScores && state ? state.scores.slice() : [0, 0, 0, 0];
     state = C.createNewHand({
+      initialDealerSeat,
+      dice: rollDice(),
       rules,
       dealerSeat: o.dealerSeat != null ? o.dealerSeat : 0,
       roundWind: o.roundWind != null ? o.roundWind : 0,
@@ -7328,7 +7511,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     const deckCnt = rules.withFlowers ? 144 : 136;
     const payLbl = rules.payMode === 'half' ? t('payHalfShort') : t('payFullShort');
     $('ruleTag').textContent = `${deckCnt} · ${rules.minFan}–${rules.maxFan}F · ${payLbl}${rules.allowBaoZimo ? ' · Bao' : ''}`;
-    $('wallMeta').textContent = `${windLabel(state.roundWind)}${state.handNumber} · ${remWall}`;
+    $('wallMeta').textContent = `${windHand(state.roundWind, state.dealerSeat)} · ${remWall}`;
 
     const cb = $('cryptoBadge');
     if (cb) {
@@ -7340,7 +7523,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       }
     }
 
-    $('compassWind').textContent = windLabel(state.roundWind);
+    $('compassWind').textContent = windHand(state.roundWind, state.dealerSeat);
     $('compassWall').textContent = String(remWall);
     const cs = $('compassStreak');
     if (cs) {
@@ -7888,6 +8071,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   }
 
   function scheduleAiIfNeeded() {
+    if (waitingForStart && activeTransport) return;
     clearAiTimer();
     if (!state || state.phase !== 'playing') return;
     const epoch = controllerEpoch;
@@ -7937,6 +8121,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   }
 
   function renderAll() {
+    if (state) renderOpening();
     renderTable();
     renderSidePanels();
   }
@@ -8009,7 +8194,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   function buildResultSummaryText() {
     if (!state || state.phase !== 'ended' || !state.result || state.result.type === 'draw') return '';
     const res = state.result;
-    const roundLbl = windLabel(state.roundWind) + state.handNumber;
+    const roundLbl = windHand(state.roundWind, state.dealerSeat);
     const wLines = (res.winners || []).map(w => {
       const fanNames = (w.items || []).map(it => t('fan_' + it.key)).join(' + ');
       const delta = res.deltas[w.seat] || 0;
@@ -8082,7 +8267,8 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     $('rMinFan').value = String(r.minFan);
     $('rMaxFan').value = String(r.maxFan);
     $('rPayMode').value = r.payMode;
-    $('rBasePts').value = String(r.basePts);
+    updatePointPreview();
+    fillPoints(r);
     $('rWinds').value = String(r.winds);
     $('rIronWall').value = String(r.ironWall);
     $('rWithFlowers').checked = r.withFlowers;
@@ -8143,7 +8329,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       minFan: Number($('rMinFan').value),
       maxFan: Number($('rMaxFan').value),
       payMode: $('rPayMode').value,
-      basePts: Number($('rBasePts').value),
+      basePts: pointDraft().basePts,
       winds: Number($('rWinds').value),
       ironWall: Number($('rIronWall').value),
       flowerCountsForMinFan: $('rFlowerMinFan').checked,
@@ -8161,6 +8347,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       const targetSeat = info.role === 'spectator' ? -1 : info.seat;
       activeTransport.sendTo(peerId, {
         type: 'sync_state',
+        waitingForStart,
         syncSeq: sSeq,
         state: makeSanitizedSnapshotForSeat(state, targetSeat),
         assignedSeat: info.seat,
@@ -8177,6 +8364,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     const targetSeat = info.role === 'spectator' ? -1 : info.seat;
     activeTransport.sendTo(peerId, {
       type: 'sync_state',
+      waitingForStart,
       syncSeq: ++hostSyncSeq,
       state: makeSanitizedSnapshotForSeat(state, targetSeat),
       assignedSeat: info.seat,
@@ -8186,6 +8374,9 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   }
 
   function startP2P(opts) {
+    if (opts.isHost && !$('modeDialog').open) syncModeDialogFromState();
+    if (opts.isHost && !updatePointPreview(true)) return;
+    announcedPoints = '';
     if (!P2P) { showToast(t('onlineOnly')); return; }
     cleanup({ closeTransport: true, resetP2PState: true });
     playMode = 'p2p';
@@ -8207,16 +8398,14 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
         box.textContent = t('roomStatus', { code: p2pRoomCode, role: p2pRole, count: p2pConnectedPeers }) +
           ' · ' + status + (info ? ' (' + info + ')' : '') + ' — ' + t('p2pReadyHint');
       },
-      onPeerJoin: (peerId, role) => {
+      onPeerJoin: (peerId, role, hello = {}) => {
         p2pConnectedPeers++;
         if (transport.isHost && state) {
           let assignedSeat = -1;
           let assignedRole = role === 'spectator' ? 'spectator' : 'player';
           if (assignedRole === 'player') {
             const occupied = new Set([...p2pPeers.values()].filter(p => p.role === 'player' && p.seat >= 1).map(p => p.seat));
-            for (let s = 1; s < 4; s++) {
-              if (!occupied.has(s)) { assignedSeat = s; break; }
-            }
+            assignedSeat = availableSeat(occupied, hello.reconnectToken);
             if (assignedSeat < 1) assignedRole = 'spectator';
             else {
               seatTypes[assignedSeat] = 'human';
@@ -8253,9 +8442,11 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       },
       onMessage: (msg, fromPeer) => handleP2PMessage(msg, fromPeer)
     });
+    prepareSeats(Boolean(opts.isHost));
     activeTransport = transport;
     transport.start();
-    if (opts.isHost) startNewHand({ rules: prefs.rules, useCrypto: true });
+    lockTablePoints(true);
+    if (opts.isHost) startNewHand({ rules: readRulesFromDialog(), useCrypto: true });
     renderModeBadge();
     renderAll();
   }
@@ -8269,14 +8460,19 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   }
 
   function handleP2PMessage(msg, fromPeer) {
+    if (waitingForStart && activeTransport?.isHost) return;
     if (!msg || !msg.type) return;
     if (msg.type === 'sync_state' && msg.state) {
+      if (activeTransport?.isHost) return;
       if (activeTransport && activeTransport.isHost) return;
       if (activeTransport && fromPeer && fromPeer !== activeTransport.hostPeerId) return;
       if (typeof msg.syncSeq === 'number' && (!Number.isFinite(msg.syncSeq) || msg.syncSeq <= lastSyncSeq)) return;
       if (typeof msg.syncSeq === 'number') lastSyncSeq = msg.syncSeq;
       p2pActionPending = false;
+      const wasWaiting = waitingForStart;
+      waitingForStart = Boolean(msg.waitingForStart);
       state = msg.state;
+      if (wasWaiting && !waitingForStart) $('modeDialog').close();
       if (Array.isArray(msg.seatTypes) && msg.seatTypes.length === 4) seatTypes = msg.seatTypes.slice();
       if (msg.role === 'spectator' || msg.assignedSeat === -1) {
         p2pRole = 'spectator';
@@ -8288,6 +8484,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       viewingSeat = p2pSeat;
       syncVisualCuesFromState();
       renderModeBadge();
+      showRoomPoints(state.rules);
       renderAll();
       return;
     }
@@ -8332,7 +8529,185 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     }
   }
 
+  // Draft points are isolated from the hand until a new game or room starts.
+  const pointFields = ["basePts"];
+  let announcedPoints = '';
+  function pointDraft() {
+    const values = {};
+    for (const key of pointFields) values[key] = $('points-' + key).valueAsNumber;
+    return values;
+  }
+
+  function pointExample(values) {
+    const rules = { basePts: values.basePts, payMode: values.payMode ?? $('rPayMode').value };
+    const pay = isZimo => C.computePointDeltas([{ seat: 0, fan: 3, isZimo }], 1, rules);
+    const ron = pay(false);
+    return t('fanTotal', { n: 3 }) + ' · ' + t('pointRon') + ' ' + -ron[1] + ' / ' + -ron[2] + ' / ' + -ron[3] +
+      '\n' + t('pointDraw') + ' · ' + t('pointEach') + ' ' + -pay(true)[1];
+  }
+
+  function updatePointPreview(report = false) {
+    const values = pointDraft();
+    const first = pointFields.find(key => !C.validTablePoint(key, values[key]));
+    for (const key of pointFields) {
+      const input = $('points-' + key);
+      input.setAttribute('aria-invalid', String(!C.validTablePoint(key, values[key])));
+    }
+    $('pointPicks').querySelectorAll('button').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.values === pointFields.map(k => values[k]).join('/')));
+    });
+    if (first) {
+      const input = $('points-' + first);
+      $('pointPreview').textContent = input.labels[0].querySelector('span').textContent + ' · ' +
+        t('pointInteger') + ' (' + input.min + '–' + input.max + (input.step > 1 ? ', ×' + input.step : '') + ')';
+      if (report) {
+        input.scrollIntoView({block: 'center'});
+        input.focus({preventScroll: true});
+        input.reportValidity();
+      }
+      return false;
+    }
+    $('pointPreview').textContent = t('pointExample') + ' · ' + pointExample(values);
+    return true;
+  }
+
+  function fillPoints(rules) {
+    for (const key of pointFields) $('points-' + key).value = rules[key];
+    updatePointPreview();
+  }
+
+  let waitingForStart = false;
+  let guestSeats = [];
+  const returningSeats = new Map();
+
+  function drawIndex(n) {
+    const value = new Uint32Array(1);
+    do { crypto.getRandomValues(value); } while (value[0] >= Math.floor(4294967296 / n) * n);
+    return value[0] % n;
+  }
+
+  function rollDice() {
+    return Array.from({ length: 3 }, () => drawIndex(6) + 1);
+  }
+
+  function prepareSeats(host) {
+    returningSeats.clear();
+    guestSeats = [1, 2, 3];
+    for (let i = guestSeats.length - 1; i > 0; i--) {
+      const j = drawIndex(i + 1);
+      [guestSeats[i], guestSeats[j]] = [guestSeats[j], guestSeats[i]];
+    }
+    waitingForStart = host;
+    $('roomBegin').hidden = !host;
+  }
+
+  function availableSeat(occupied, token) {
+    const previous = token && returningSeats.get(token);
+    const seat = previous && !occupied.has(previous) ? previous : guestSeats.find(n => !occupied.has(n));
+    if (seat && token && returningSeats.size < 64) returningSeats.set(token, seat);
+    return seat ?? -1;
+  }
+
+  function openSeatName(seat) {
+    return windLabel((seat - state.dealerSeat + 4) % 4);
+  }
+
+  function openingText(compact = false) {
+    const o = state?.opening;
+    if (!o || !Array.isArray(o.dice)) return '';
+    const roll = o.dice.map(n => '⚀⚁⚂⚃⚄⚅'[n - 1]).join('');
+    const first = openSeatName(o.firstSeat) + ' #' + o.firstStack;
+    if (compact) return roll + ' · ' + first;
+    const total = o.dice.reduce((sum, n) => sum + n, 0);
+    return t('pointDealer') + ' · ' + seatDisplayName(state.dealerSeat) + '\n' +
+      roll + '  ' + o.dice.join('+') + ' = ' + total + '\n' + t('wallBreak') + ' · ' + openSeatName(o.side) + ' − ' + o.skip +
+      '\n' + t('firstStack') + ' · ' + first;
+  }
+
+  function renderOpening() {
+    const el = $('openingInfo');
+    const text = openingText(true);
+    el.hidden = !text;
+    el.textContent = text;
+    el.title = openingText();
+    el.setAttribute('aria-label', el.title || t('wallBreak'));
+    $('roomBegin').hidden = !(waitingForStart && activeTransport?.isHost);
+    $('roomWait').hidden = !(waitingForStart && activeTransport && !activeTransport.isHost);
+  }
+
+  function bindOpening() {
+    $('openingInfo').addEventListener('click', () => showPointDetails(state.rules));
+    $('roomBegin').addEventListener('click', () => {
+      if (!activeTransport?.isHost || !waitingForStart) return;
+      waitingForStart = false;
+      $('modeDialog').close();
+      syncAllP2PPeers();
+      renderAll();
+      scheduleAiIfNeeded();
+    });
+    for (const id of ['disconnectBtn', 'leaveToAiBtn']) {
+      $(id)?.addEventListener('click', () => prepareSeats(false));
+    }
+  }
+
+
+
+  function bindTablePoints() {
+    bindOpening();
+    $('ruleTag').addEventListener('click', () => { if (state) showPointDetails(state.rules); });
+    const changed = () => {
+      updatePointPreview();
+      document.querySelectorAll('#presetSegRow .seg-btn').forEach(btn => btn.classList.remove('active'));
+    };
+    $('pointCard').addEventListener('input', changed);
+    $('pointPicks').querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const fields = btn.dataset.values.split('/');
+        pointFields.forEach((key, i) => { $('points-' + key).value = fields[i]; });
+        changed();
+      });
+    });
+    $('pointAccept').addEventListener('click', () => $('pointNotice').close());
+    for (const id of ['disconnectBtn', 'leaveToAiBtn']) {
+      $(id)?.addEventListener('click', () => {
+        announcedPoints = '';
+        lockTablePoints(false);
+      });
+    }
+  }
+
+  function lockTablePoints(locked) {
+    $('pointCard').disabled = locked;
+    $('createRoomBtn').disabled = locked;
+    $('applyModeBtn').disabled = locked;
+    document.querySelectorAll('#presetSegRow button').forEach(b => { b.disabled = locked; });
+  }
+
+  function pointGuide(rules) {
+    return $('ruleTag').textContent;
+  }
+
+  function showPointDetails(rules) {
+    $('pointTerms').textContent = (openingText() ? openingText() + '\n\n' : '') + pointFields.map(key => {
+      const label = $('points-' + key).labels[0].querySelector('span').textContent;
+      return label + ' ' + rules[key];
+    }).join(' · ') + '\n' + t('pointExample') + ' · ' + pointExample(rules) + '\n\n' + pointGuide(rules);
+    if (!$('pointNotice').open) $('pointNotice').showModal();
+  }
+
+  function showRoomPoints(rules) {
+    const signature = C.encodeRules(rules);
+    if (signature === announcedPoints) return;
+    announcedPoints = signature;
+    fillPoints(rules);
+    lockTablePoints(true);
+    showPointDetails(rules);
+  }
+
+
   function wireEvents() {
+    bindTablePoints();
+    $('rPayMode').addEventListener('change', () => updatePointPreview());
     $('language').addEventListener('change', e => {
       prefs.lang = e.target.value;
       savePrefs();
@@ -8500,7 +8875,8 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
         $('rMinFan').value = String(p.minFan);
         $('rMaxFan').value = String(p.maxFan);
         $('rPayMode').value = p.payMode;
-        $('rBasePts').value = String(p.basePts);
+        updatePointPreview();
+        fillPoints(p);
         $('rWinds').value = String(p.winds);
         $('rIronWall').value = String(p.ironWall);
         $('rWithFlowers').checked = p.withFlowers;
@@ -8514,6 +8890,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     });
 
     $('applyModeBtn').addEventListener('click', () => {
+      if (!document.querySelector('#modeSegRow [data-mode="puzzle"].active') && !updatePointPreview(true)) return;
       const modeBtnActive = document.querySelector('#modeSegRow .seg-btn.active');
       const nextMode = modeBtnActive ? modeBtnActive.dataset.mode : 'solo';
       assistPolicy = $('assistPolicySelect').value;
@@ -8727,6 +9104,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       handCount: state?.players[viewingSeat]?.hand.length || 0,
       selected: selectedTileUid,
       room: p2pRoomCode,
+      dealerSeat: state?.dealerSeat,
       p2pSeat,
       p2pRole,
       seatTypes: seatTypes.slice(),

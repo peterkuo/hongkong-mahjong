@@ -374,11 +374,12 @@ try {
   const spSt = await spec.client.eval(`window.HkmjApp.getState()`);
   assert.equal(hSt.room, 'HK77');
   assert.equal(gSt.room, 'HK77');
-  assert.equal(gSt.p2pSeat, 1, 'Guest 1 must get seat 1');
-  assert.equal(g2St.p2pSeat, 2, 'Guest 2 must dynamically get seat 2 without collision');
-  assert.deepEqual(hSt.seatTypes, ['human', 'human', 'human', 'ai'], 'Host must track 3 humans + 1 AI backfill');
-  assert.equal(gSt.ownValidTileCount, 13, 'Guest 1 must receive own 13 tiles');
-  assert.equal(g2St.ownValidTileCount, 13, 'Guest 2 must receive own 13 tiles');
+  const drawnSeats = [0, gSt.p2pSeat, g2St.p2pSeat];
+  assert.equal(new Set(drawnSeats).size, 3, 'Three distinct human seats');
+  assert.ok(drawnSeats.every(n => Number.isInteger(n) && n >= 0 && n < 4));
+  assert.deepEqual(hSt.seatTypes, [0, 1, 2, 3].map(n => drawnSeats.includes(n) ? 'human' : 'ai'));
+  assert.equal(gSt.ownValidTileCount, 13 + Number(gSt.p2pSeat === hSt.dealerSeat), 'Dealer receives the extra tile');
+  assert.equal(g2St.ownValidTileCount, 13 + Number(g2St.p2pSeat === hSt.dealerSeat), 'Dealer receives the extra tile');
   assert.equal(gSt.otherConcealedNonMaskedCount, 0, 'Guest 1 must NEVER receive other concealed tiles');
   assert.equal(g2St.otherConcealedNonMaskedCount, 0, 'Guest 2 must NEVER receive other concealed tiles');
   assert.equal(gSt.wallArrayLen, 0, 'Guest 1 must NEVER receive wall tiles');

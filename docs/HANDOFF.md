@@ -112,3 +112,7 @@ node ..\webapp-kit\tools\publish-app.mjs hongkong-mahjong --publish --queue
   2. **P2P 連線大廳收斂至 `☰ 模式`**：單機首屏維持純淨無連線按鈕，`#p2pLobbyBox` 補「連線大廳」標題與 `#p2pInviteBtn` 一鍵邀請 / QR 按鈕，保留完整 SRA 加密洗牌與逐席隔離；移除 `#modeDialog` 重複外觀區塊（R141），將 `<select id="language">` 移入「？」外觀偏好消除 `header-language-select` 警告。
   3. **共通規範細節**：`[hidden] !important` 限縮 `@media screen`（R105）、`#appToast` 預設 `display: none` 錨定頂部安全區、`.room-input` 補 `flex-shrink: 0; max-width: 100%`、`.text-input`/`.share-url` 補 `min-width: 0`、升版 `v006` 並重建 `offline.html`；`test-e2e-edge.mjs` 補 CDP `setDownloadBehavior: deny`（R115）與連線大廳／R163 斷言。
 - **驗證結果（`v006`）**：`stability-lint`（0 error / 0 warn）、`verify.mjs`（16/16）、`test-differential.mjs`（1229 checks / 0 mismatches）、`test-properties.mjs`（60 games / 4467 steps）、`test-crypto-p2p.mjs`、`test-mutation.mjs`（12/12 KILLED）、`state-test.mjs`（1000 games / 0 errors）、`stability-smoke`（8/8 gates）、`test-e2e-edge.mjs`（0px / errors=0）全數 PASS。
+
+## v007 回歸檢查
+
+自訂港麻底分並即時試算全銃、半銃與自摸。底分以 4 點為單位，保留整數分攤。風局依莊位顯示，連莊不進位。開房與牌譜保留本桌分值。新增連線抽位定莊、擲骰切牆、按墩發牌及牌譜紀錄。

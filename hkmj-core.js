@@ -25,7 +25,7 @@
     minFan: 3,                    // 0 (雞糊) | 1 | 3 (經典三番起糊)
     maxFan: 13,                   // 8 | 10 | 13 (例牌封頂)
     payMode: 'full',              // 'full' (全銃制) | 'half' (半銃制)
-    basePts: 8,                   // 虛擬底分 (4/8/16/32，確保半銃制恆為整數)
+    basePts: 8,                   // 虛擬底分 (4 的倍數，確保半銃制恆為整數)
     winds: 4,                     // 1 (東風圈) | 2 | 4 (一將東南西北)
     ironWall: 0,                  // 0 (經典摸完) | 8 | 14 (鐵七墩) | 16
     allowBaoZimo: true,           // 包自摸（十二落抬／大三元／大四喜／清一色）
@@ -42,13 +42,20 @@
     hkNoFlower1_10: Object.assign({}, DEFAULT_RULES, { withFlowers: false, minFan: 1, maxFan: 10, basePts: 8 })
   };
 
+  function validTablePoint(key, value) {
+    if (!Number.isSafeInteger(value)) return false;
+    if (key === 'basePts') return value >= 4 && value <= 99996 && value % 4 === 0;
+    return false;
+  }
+
   function normalizeRules(r) {
     const o = Object.assign({}, DEFAULT_RULES, r || {});
     o.withFlowers = Boolean(o.withFlowers);
     o.minFan = [0, 1, 3].includes(Number(o.minFan)) ? Number(o.minFan) : 3;
     o.maxFan = [8, 10, 13].includes(Number(o.maxFan)) ? Number(o.maxFan) : 13;
     o.payMode = o.payMode === 'half' ? 'half' : 'full';
-    o.basePts = [4, 8, 16, 32].includes(Number(o.basePts)) ? Number(o.basePts) : 8;
+    if (typeof o.basePts === 'string' && /^[0-9]+$/.test(o.basePts)) o.basePts = Number(o.basePts);
+    o.basePts = validTablePoint('basePts', o.basePts) ? o.basePts : DEFAULT_RULES.basePts;
     o.winds = [1, 2, 4].includes(Number(o.winds)) ? Number(o.winds) : 4;
     o.ironWall = [0, 8, 14, 16].includes(Number(o.ironWall)) ? Number(o.ironWall) : 0;
     o.allowBaoZimo = Boolean(o.allowBaoZimo);
@@ -813,6 +820,36 @@
     };
   }
 
+  // Relative to East, seat order is counter-clockwise. The wall runs clockwise.
+  function wallOpening(dice, size, dealerSeat) {
+    if (!Array.isArray(dice) || dice.length !== 3 ||
+        !dice.every(n => Number.isInteger(n) && n >= 1 && n <= 6)) throw new RangeError('Invalid dice');
+    const total = dice.reduce((a, b) => a + b, 0);
+    const side = (total - 1) % 4;
+    const skip = total;
+    const stacks = size === 108 ? [14, 13, 14, 13] : Array(4).fill(size / 8);
+    let offset = 0;
+    for (let w = 0; w !== side; w = (w + 3) % 4) offset += stacks[w];
+    let first = side;
+    let index = skip;
+    while (index >= stacks[first]) {
+      index -= stacks[first];
+      first = (first + 3) % 4;
+    }
+    return {
+      dice: dice.slice(), side: (dealerSeat + side) % 4, skip,
+      firstSeat: (dealerSeat + first) % 4, firstStack: index + 1,
+      offset: ((offset + skip) * 2) % size
+    };
+  }
+
+  function cutWall(wall, opening) {
+    if (!opening) return wall;
+    return wall.slice(opening.offset).concat(wall.slice(0, opening.offset));
+  }
+
+
+
   function createNewHand(opts) {
     const o = opts || {};
     const rules = normalizeRules(o.rules);
@@ -823,11 +860,14 @@
     const seed = o.seed != null ? o.seed : Math.floor(Math.random() * 0xffffffff);
     const rng = createRng(seed);
 
-    const wall = o.wall ? o.wall.slice() : shuffleArray(T.buildDeckUids(rules.withFlowers), rng);
+    const uncut = o.wall ? o.wall.slice() : shuffleArray(T.buildDeckUids(rules.withFlowers), rng);
+    const opening = o.dice ? wallOpening(o.dice, uncut.length, dealerSeat) : null;
+    const wall = cutWall(uncut, opening);
     const players = [0, 1, 2, 3].map(makeInitialPlayer);
     const state = {
       rules,
       seed,
+      opening,
       roundWind,
       dealerSeat,
       initialDealerSeat: o.initialDealerSeat != null ? o.initialDealerSeat : 0,
@@ -863,11 +903,14 @@
     };
 
     // Deal 13 tiles to each seat, plus 14th to dealer
-    for (let i = 0; i < 13; i++) {
+    // Older fixtures use the original one-at-a-time order. Live tables take two stacks at a time.
+    for (let taken = 0; taken < 13;) {
+      const packet = opening ? Math.min(4, 13 - taken) : 1;
       for (let off = 0; off < 4; off++) {
-        const s = (dealerSeat + off) % 4;
-        players[s].hand.push(state.wall[state.wallStart++]);
+        const seat = (dealerSeat + off) % 4;
+        for (let j = 0; j < packet; j++) players[seat].hand.push(state.wall[state.wallStart++]);
       }
+      taken += packet;
     }
     const dealerExtra = state.wall[state.wallStart++];
     players[dealerSeat].hand.push(dealerExtra);
@@ -1314,6 +1357,7 @@
     const payload = {
       rules: state.rules,
       seed: state.seed,
+      opening: state.opening || null,
       roundWind: state.roundWind,
       dealerSeat: state.dealerSeat,
       initialDealerSeat: state.initialDealerSeat,
@@ -1576,6 +1620,8 @@
     DEFAULT_RULES,
     RULE_PRESETS,
     PUZZLES,
+    wallOpening,
+    validTablePoint,
     normalizeRules,
     detectPreset,
     encodeRules,

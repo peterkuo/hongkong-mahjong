@@ -57,7 +57,8 @@
         <div class="table-felt">
           <!-- Compact Status Strip -->
           <div class="table-meta-bar">
-            <span id="ruleTag" class="rule-tag">144 · 3–13 Fan · Full</span>
+            <button type="button" class="rule-tag" id="openingInfo" aria-haspopup="dialog" hidden></button>
+            <button type="button" id="ruleTag" class="rule-tag" aria-haspopup="dialog">144 · 3–13 Fan · Full</button>
             <span id="wallMeta" class="wall-meta" dir="ltr">E1 · 83</span>
             <span id="cryptoBadge" class="crypto-badge" hidden></span>
             <button id="tileIndexToggle" type="button" class="table-chip-btn" aria-pressed="true" data-text="indexShort" title="Toggle corner tile index">1m ID</button>
@@ -300,6 +301,12 @@
   </dialog>
 
   <!-- Mode / Rules / P2P Dialog -->
+  <dialog id="pointNotice" class="modal-dialog" aria-labelledby="pointTitle">
+    <h2 id="pointTitle" data-text="pointTable">Table rules</h2>
+    <div class="point-terms" id="pointTerms"></div>
+    <button type="button" class="act-btn primary" id="pointAccept" data-text="pointOK">Confirm</button>
+  </dialog>
+
   <dialog id="modeDialog" class="modal-dialog wide" aria-labelledby="modeDialogTitle">
     <div class="dialog-head">
       <h2 id="modeDialogTitle" data-text="modeMenu">☰ Mode &amp; Rules</h2>
@@ -339,6 +346,8 @@
             </select>
           </div>
           <div id="p2pRoomInfo" class="p2p-room-info" hidden></div>
+          <button id="roomBegin" type="button" class="act-btn primary" hidden data-text="roomStart">Start</button>
+          <div id="roomWait" hidden data-text="waitHost"></div>
           <div class="p2p-leave-row" id="p2pLeaveRow" hidden>
             <button id="p2pInviteBtn" type="button" class="mini-btn primary-mini" data-text="inviteQr">Invite / QR</button>
             <button id="leaveToAiBtn" type="button" class="mini-btn" data-text="leaveToAi">Leave (AI Takeover)</button>
@@ -355,6 +364,21 @@
           <button type="button" class="seg-btn" data-preset="hkChicken0_8" data-text="presetChicken">0–8 Fan Half</button>
           <button type="button" class="seg-btn" data-preset="hkNoFlower1_10" data-text="presetNoFlower">1–10 No-Flower</button>
         </div>
+        <fieldset class="point-card" id="pointCard">
+          <legend data-text="pointTitle">Virtual points</legend>
+          <div class="point-picks" id="pointPicks">
+            <button type="button" data-values="4" dir="ltr">4</button>
+            <button type="button" data-values="8" dir="ltr">8</button>
+            <button type="button" data-values="16" dir="ltr">16</button>
+            <button type="button" data-values="32" dir="ltr">32</button>
+          </div>
+          <div class="point-fields">
+            <label><span data-text="pointBase"></span>
+              <input class="ctrl-select" id="points-basePts" type="number" inputmode="numeric" min="4" max="99996" step="4" required dir="ltr" aria-describedby="pointPreview">
+            </label>
+          </div>
+          <output id="pointPreview" aria-live="polite"></output>
+        </fieldset>
         <div class="rules-grid">
           <label class="field-check"><span data-text="ruleMinFan">Minimum fan</span>
             <select id="rMinFan" class="ctrl-select">
@@ -374,14 +398,6 @@
             <select id="rPayMode" class="ctrl-select">
               <option value="full" data-text="payFull">Full shooter (100%)</option>
               <option value="half" data-text="payHalf">Half shooter (split)</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleBasePts">Virtual base chips</span>
-            <select id="rBasePts" class="ctrl-select">
-              <option value="4">4</option>
-              <option value="8">8</option>
-              <option value="16">16</option>
-              <option value="32">32</option>
             </select>
           </label>
           <label class="field-check"><span data-text="ruleWinds">Game length</span>
