@@ -143,7 +143,7 @@ async function loadDealerRecord(client) {
       return r.height>0 && document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b;
     });
     el('flowerPassBtn').click();
-    const continued=el('flowerWinBtn').hidden && !el('discardBtn').hidden;
+    const continued=el('flowerWinBtn').hidden && !el('hintBtn').hidden;
     restore();
     el('flowerWinBtn').click();
     return { visible, continued, ended:!el('roundResult').hidden, fan:el('resultBreakdown').textContent };
@@ -167,14 +167,14 @@ async function loadDealerRecord(client) {
       const terms = el('pointTerms').textContent;
       el('pointAccept').click();
       return { width:innerWidth, visible:!!guide.offsetWidth, overflow:guide.scrollWidth-guide.clientWidth,
-        round:el('guideRound').textContent, side:guide.querySelector('.guide-break').textContent,
-        dice:el('openingInfo').textContent, terms,
-        bonus:Array.from(guide.querySelectorAll('.wind-bonus'), b=>b.textContent) };
+        round:guide.textContent, markers:[...document.querySelectorAll('.seat-break:not([hidden])')].map(b=>[b.id,b.innerText]),
+        dice:el('openingInfo').textContent, terms, discard:!!el('discardBtn') };
     })()`);
     assert.ok(g.visible && g.overflow <= 0, JSON.stringify(g));
-    assert.equal(g.side,'→右家開門');
-    assert.equal(g.round, i ? '東風三局' : '南風三局');
-    assert.deepEqual(g.bonus, i ? ['東圈風＋門風+2番'] : ['南圈風+1番', '東門風+1番']);
+    assert.deepEqual(g.markers,[['seat1Break','開門']]);
+    assert.equal(g.discard,false);
+    assert.equal(g.round, i ? '東風三' : '南風三');
+    assert.ok(g.terms.includes(i ? '圈風＋門風 東 +2番' : '圈風 南 +1番 · 門風 東 +1番'),g.terms);
     assert.match(g.terms,/正花 · 春 梅/);
     if (process.env.MJ_SHOTS) {
       const { writeFile } = await import('node:fs/promises');
@@ -238,7 +238,7 @@ async function loadDealerRecord(client) {
     return window.HkmjApp.getState().dealerSeat;
   })()`);
   assert.equal(dealer, 0, 'Imported dealer must not be redrawn');
-  assert.equal(await client.eval("document.getElementById('guideArrow').textContent"), '');
+  assert.equal(await client.eval("document.querySelectorAll('.seat-break:not([hidden])').length"), 0);
 }
 
 async function openTab(targetUrl) {
@@ -264,6 +264,26 @@ try {
     });
   }
 
+  if (process.argv.includes('--rivers')) {
+    const { checkTable } = await import('./test-rivers.mjs');
+    await checkTable({ url, openTab, watchErrors });
+    assert.deepEqual(errors, []);
+    console.log('PASS live and offline dense rivers, seat marker, claim targets and two-tap discard');
+  } else {
+    await runStandard(watchErrors, errors);
+  }
+} catch (err) {
+  console.error(err);
+  process.exitCode = 1;
+} finally {
+  try { proc.kill('SIGKILL'); } catch { /* ignore */ }
+  server.close();
+  await wait(250);
+  try { rmSync(userData, { recursive: true, force: true }); } catch { /* ignore */ }
+  process.exit(process.exitCode || 0);
+}
+
+async function runStandard(watchErrors, errors) {
   // ---- 1. Desktop 1280x800 single-page dual-pane ----
   const desk = await openTab(url + '?lang=zh-TW');
   watchErrors(desk.client, 'desktop');
@@ -324,7 +344,7 @@ try {
   await desk.client.eval(`document.querySelector('#playerHand .tile-btn').click()`);
   await wait(120);
   assert.ok((await desk.client.eval(`window.HkmjApp.getState().selected`)) !== null);
-  await desk.client.eval(`document.getElementById('discardBtn').click()`);
+  await desk.client.eval(`document.querySelector('#playerHand .tile-btn.selected').click()`);
   await wait(120);
   assert.equal(await desk.client.eval(`window.HkmjApp.getState().undoDepth`), 1);
 
@@ -563,17 +583,16 @@ try {
   for (const [i, c] of tables.entries()) {
     const g = await c.eval(`(() => {
       const el = document.getElementById('windGuide');
-      return { side: document.getElementById('guideArrow').textContent, visible: !!el.offsetWidth,
-        bonuses: Array.from(el.querySelectorAll('.wind-bonus b'), b=>b.textContent) };
+      return { markers: [...document.querySelectorAll('.seat-break:not([hidden])')].map(m=>m.id),
+        visible: !!el.offsetWidth, details: el.dataset.details };
     })()`);
     assert.ok(g.visible);
+    const seat = i === 0 || i === 4 ? 0 : all[i].p2pSeat;
+    assert.deepEqual(g.markers, ['seat' + ((all[0].opening.side - seat + 4) % 4) + 'Break']);
     if (i < 4) {
-      const seat = i === 0 ? 0 : all[i].p2pSeat;
-      assert.equal(g.side, '↓→↑←'[(all[0].opening.side - seat + 4) % 4]);
       const rank = (seat - all[0].dealerSeat + 4) % 4;
-      assert.equal(g.bonuses.length, rank === 0 ? 1 : 2);
-      assert.ok(['ESWN'[rank], '東南西北'[rank]].includes(g.bonuses.at(-1)), JSON.stringify(g));
-    } else assert.equal(g.bonuses.length, 1);
+      assert.ok(['ESWN'[rank], '東南西北'[rank]].some(w => g.details.includes(' ' + w + ' +')),g.details);
+    } else assert.doesNotMatch(g.details,/Seat|門風|自風/);
   }
   for (const st of all) {
     assert.notEqual(st.phase,'opening');
@@ -617,13 +636,4 @@ try {
   assert.equal(errors.length, 0, 'Browser errors detected:\n' + errors.join('\n'));
   console.log(`PASS e2e-edge: desktop(1280x800)=0px (full-height left table, tileW=${Math.round(dInfo.tileWidth)}px, topbar-in-sidebar), mobile(390x844)=${mobHandInfo.overflow}px (2-row 14 tiles, 4 tabs), seats=OK, eval-pill-btn=OK, result-close-x=OK, qr=${qrCheck.w}x${qrCheck.h}, undo/redo/io=OK, liveness=OK, chaos-ls=OK, de/ar=OK, p2p-5tab-privacy=OK, offline-file=OK, errors=0`);
   desk.client.close(); mob.client.close(); host.client.close(); guest.client.close(); guest2.client.close(); spec.client.close(); off.client.close();
-} catch (err) {
-  console.error(err);
-  process.exitCode = 1;
-} finally {
-  try { proc.kill('SIGKILL'); } catch { /* ignore */ }
-  server.close();
-  await wait(250);
-  try { rmSync(userData, { recursive: true, force: true }); } catch { /* ignore */ }
-  process.exit(process.exitCode || 0);
 }
