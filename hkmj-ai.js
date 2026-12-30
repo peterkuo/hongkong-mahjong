@@ -44,7 +44,7 @@
         handCount: pl.hand.length,
         melds: pl.melds.map(m => ({
           kind: m.kind,
-          tile: m.tile,
+          tile: m.kind === 'ankan' && idx !== seat && state.phase !== 'ended' ? -1 : m.tile,
           uids: m.kind === 'ankan' ? [] : m.uids.slice(),
           fromSeat: m.fromSeat
         })),
@@ -67,7 +67,7 @@
       }
       for (const m of pl.melds) {
         if (m.kind === 'ankan') {
-          if (pl.seat === pubView.seat) vis[m.tile] += 4;
+          if (m.tile >= 0) vis[m.tile] += 4;
         } else {
           for (const u of m.uids) {
             const t = T.tileType(u);
@@ -460,6 +460,9 @@
     const openMelds = me.melds.length;
     const minFan = pubView.rules.minFan;
     const myShantenBefore = calculateShanten(counts, openMelds);
+    // In three-fan games, avoid racing toward an ineligible mixed hand.
+    const flushSuit = lv === 6 && minFan === 3 && estimateGuaranteedFan(counts, pubView) < minFan
+      ? halfFlushSuit(counts, me.melds) : -1;
 
     let maxThreat = 0;
     for (const pl of pubView.players) {
@@ -560,6 +563,9 @@
       }
 
       let ev = -shPenalty + ukeireGain + fanGain + flexDiscardBonus + nextQual * 0.9 + tenpaiBonus - dangerPenalty;
+      if (flushSuit >= 0 && T.suitOfType(t) < 3 && T.suitOfType(t) !== flushSuit && !hasMajorDanger) {
+        ev += 1300; // Can trade one shanten for a feasible three-fan suit.
+      }
       let advice = 'balance';
       if (maxThreat >= 0.80 && hasMajorDanger && uk.shanten >= 2 && danger.level === 'safe') {
         advice = 'fold';
@@ -632,6 +638,8 @@
   function chooseSelfAction(pubView, selfActions, level, rng) {
     const lv = Math.max(1, Math.min(6, Number(level) || 3));
     const r = rng || Math.random;
+    const flower = selfActions.find(a => a.type === 'flowerWin');
+    if (flower) return flower;
     const zimo = selfActions.find(a => a.type === 'zimo');
     if (zimo) return zimo;
 
@@ -650,6 +658,15 @@
       }
     }
     return null;
+  }
+
+  function halfFlushSuit(counts, melds) {
+    const sizes = [0, 0, 0, 0];
+    for (let i = 0; i < 34; i++) sizes[T.suitOfType(i)] += counts[i];
+    for (const m of melds) sizes[T.suitOfType(m.tile)] += 3;
+    const suit = sizes.indexOf(Math.max(...sizes.slice(0, 3)));
+    const compatible = melds.every(m => [3, suit].includes(T.suitOfType(m.tile)));
+    return compatible && sizes[suit] >= 6 && sizes[suit] + sizes[3] >= 9 ? suit : -1;
   }
 
   function chooseClaim(pubView, legalClaims, level, rng) {
@@ -693,6 +710,11 @@
       // Min-Fan Awareness: keep chi/pong fast when it genuinely reaches minFan
       // (already holds flowers/honors/flush/pinghu potential, or already 1-shanten -> tenpai)
       if (lv >= 4 && minFan >= 3 && guarBefore < minFan) {
+        if (lv === 6 && minFan === 3) {
+          const target = halfFlushSuit(counts, me.melds);
+          if (target >= 0 && clSuit < 3 && clSuit !== target) continue;
+          if (target < 0 && cl.type === 'chi') continue;
+        }
         if (cl.type === 'pong' && goingFlush && clSuit !== domSuit && clSuit <= 2) {
           continue;
         }

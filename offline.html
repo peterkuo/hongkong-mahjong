@@ -597,8 +597,8 @@ html[data-felt="linen"] .river-tile.claimed {
 .discard-pop-label { font-size: 0.72rem; font-weight: 800; color: #fff8e6; white-space: nowrap; }
 .discard-pop.pos-0 { left: 50%; bottom: 6px; transform: translateX(-50%); }
 .discard-pop.pos-2 { left: 50%; top: 6px; transform: translateX(-50%); }
-.discard-pop.pos-1 { left: 8px; top: 50%; transform: translateY(-50%); }
-.discard-pop.pos-3 { right: 8px; top: 50%; transform: translateY(-50%); }
+.discard-pop.pos-1 { right: 8px; top: 50%; transform: translateY(-50%); }
+.discard-pop.pos-3 { left: 8px; top: 50%; transform: translateY(-50%); }
 
 .seat-callout {
   position: absolute;
@@ -618,8 +618,8 @@ html[data-felt="linen"] .river-tile.claimed {
 .seat-callout[hidden] { display: none; }
 .seat-callout.pos-0 { left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); }
 .seat-callout.pos-2 { left: 50%; top: calc(100% + 2px); transform: translateX(-50%); }
-.seat-callout.pos-1 { left: 4px; top: 50%; transform: translateY(-50%); }
-.seat-callout.pos-3 { right: 4px; top: 50%; transform: translateY(-50%); }
+.seat-callout.pos-1 { right: 4px; top: 50%; transform: translateY(-50%); }
+.seat-callout.pos-3 { left: 4px; top: 50%; transform: translateY(-50%); }
 .callout-stamp {
   display: inline-flex;
   align-items: center;
@@ -1565,7 +1565,8 @@ html[data-felt="linen"] .tile-preview-strip { color: #1f4d35; }
 }
 .point-picks button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -3px; font-weight: 700; }
 .point-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(104px, 100%), 1fr)); gap: 10px; }
-.point-fields label { display: grid; align-content: end; min-width: 0; gap: 4px; overflow-wrap: anywhere; }
+.point-fields label {
+  grid-template-columns: minmax(0, 1fr); display: grid; align-content: end; min-width: 0; gap: 4px; overflow-wrap: anywhere; }
 .point-fields input { box-sizing: border-box; width: 100%; min-height: 44px; font-size: 16px; cursor: text; font-variant-numeric: tabular-nums; }
 .point-fields input[aria-invalid="true"] { outline: 2px solid #bf4938; }
 .point-card output, .point-terms { display: block; margin-block-start: 10px; line-height: 1.55; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; white-space: pre-line; }
@@ -1598,6 +1599,209 @@ button.rule-tag::after { content: " ⓘ"; }
   .table-meta-bar .crypto-badge { min-width: 0; }
   #openingInfo { padding-inline: 3px; font-size: .72rem; }
 }
+
+/* Seats advance counterclockwise even in a right-to-left interface. */
+.table-mid, .river-mid-row { direction: ltr; }
+#seat1, #river1 { order: 1; }
+#seat3, #river3 { order: -1; }
+.throw-stage {
+  position: absolute; inset: 0; z-index: 30; display: grid; place-items: center;
+  color: #fff7db; background: radial-gradient(ellipse at center, #31614f, #12382f 82%);
+  container-type: size; overflow: hidden;
+}
+.throw-table {
+  position: relative; width: min(96cqw, 110cqh, 640px); height: min(90cqh, 120cqw, 520px);
+  border: 1px solid #eed19744; border-radius: 22%;
+  box-shadow: inset 0 0 0 5px #14392f44, inset 0 0 0 6px #eed1971a;
+}
+.throw-seat {
+  position: absolute; display: grid; place-items: center; min-width: 4em; max-width: 46%;
+  padding: .5em .8em; border: 1px solid #ffeda84a; border-radius: 1em;
+  background: #12392f; text-align: center; font-weight: 650; font-size: clamp(12px, 3.4cqw, 17px);
+  font-variant-numeric: tabular-nums; line-height: 1.25; overflow-wrap: anywhere;
+}
+#throwSeat0 { bottom: 0; left: 50%; transform: translate(-50%, 35%); }
+#throwSeat2 { top: 0; left: 50%; transform: translate(-50%, -35%); }
+#throwSeat1, #throwSeat3 { top: 50%; transform: translateY(-50%); max-width: 21%; padding-inline: .45em; }
+#throwSeat1 { right: 1%; }
+#throwSeat3 { left: 1%; }
+.throw-seat.lit { color: #352604; background: #f6d27c; box-shadow: 0 0 26px #ffd27566; }
+.throw-seat.east { outline: 2px solid #ffda8a; outline-offset: 3px; }
+.throw-center {
+  position: absolute; inset: 10% 22%; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; gap: min(2cqh, 14px);
+  text-align: center; font-size: clamp(13px, 3.6cqw, 18px); line-height: 1.3;
+}
+#throwTotal { color: #ffda8a; font-size: 1.24em; font-variant-numeric: tabular-nums; }
+#throwStatus { font-weight: 650; }
+#throwSummary { min-height: 1.4em; font-size: .92em; }
+#throwButton {
+  background: #ffda8a; color: #18332a; font-size: inherit; font-weight: 750;
+  min-height: 44px; border-radius: 24px; padding: .52em 1.35em; border: 1px solid #ffda8a;
+}
+.throw-stage:has(.rolling) #throwButton { color: #ffedc5; background: #143d32; border-color: #ffda8a88; }
+#throwDice {
+  --edge: min(11cqw, 11cqh, 56px); display: flex; gap: calc(var(--edge) * .44);
+  padding-block: calc(var(--edge) * .34); perspective: 680px;
+}
+.toss, .cube { width: var(--edge); height: var(--edge); transform-style: preserve-3d; }
+.toss { position: relative; --dx: -95%; --tilt: -9deg; }
+.toss:nth-child(2) { --dx: 10%; --tilt: 5deg; }
+.toss:nth-child(3) { --dx: 95%; --tilt: 12deg; }
+.cube { transform: rotateZ(var(--tilt)) rotateX(-14deg) rotateY(-14deg); }
+.toss::before {
+  content: ""; position: absolute; inset: 25% 0 -17%; background: #071e19b3; filter: blur(5px);
+  border-radius: 30%; transform: translateZ(calc(var(--edge) * -.6));
+}
+.die-face {
+  position: absolute; inset: 0; display: grid; grid-template: repeat(3,1fr) / repeat(3,1fr);
+  padding: 11%; border-radius: 11%; background: #fff9e8; box-shadow: inset 0 -2px 4px #94826685;
+  backface-visibility: hidden; transform: var(--angle, rotateY(0deg)) translateZ(calc(var(--edge) * .48));
+}
+.die-face:nth-child(2) { --angle: rotateY(180deg); }
+.die-face:nth-child(3) { --angle: rotateX(90deg); }
+.die-face:nth-child(4) { --angle: rotateX(-90deg); }
+.die-face:nth-child(5) { --angle: rotateY(90deg); background: #d7c9ac; }
+.die-face:nth-child(6) { --angle: rotateY(-90deg); }
+.die-face i { place-self: center; width: 78%; aspect-ratio: 1; border-radius: 50%; background: #172d33; box-shadow: inset 0 2px 2px #0005; }
+.die-face.d1 i, .die-face.d4 i { background: #c53728; }
+.die-face.d1 i { width: 144%; }
+@media (prefers-reduced-motion: no-preference) {
+  .rolling .toss { animation: die-bounce .94s ease-out both; }
+  .rolling .cube { animation: die-spin .96s cubic-bezier(.13,.45,.33,1) both; }
+  .rolling .toss:nth-child(2), .rolling .toss:nth-child(2) .cube { animation-delay: .05s; }
+  .rolling .toss:nth-child(3), .rolling .toss:nth-child(3) .cube { animation-duration: .86s; }
+  .settled .rolling :is(.cube, .toss) { animation: none; }
+}
+@keyframes die-spin {
+  from { transform: rotateZ(-125deg) rotateX(662deg) rotateY(-514deg); }
+  to { transform: rotateZ(var(--tilt)) rotateX(-14deg) rotateY(-14deg); }
+}
+@keyframes die-bounce {
+  0% { transform: translate3d(var(--dx), -125%, 80px); }
+  36% { transform: translate3d(calc(var(--dx) * -.23), 24%, 0); }
+  56% { transform: translate3d(calc(var(--dx) * .14), -32%, 24px); }
+  74% { transform: translateY(8%); }
+  86% { transform: translateY(-6%); }
+  100% { transform: translateY(0); }
+}
+@container (height < 355px) {
+  .throw-center { gap: 3px; font-size: 12px; }
+  .throw-seat { padding: .2em; font-size: 12px; }
+}
+@media (max-width: 959px) {
+  .throw-stage { bottom: 52px; }
+  .table-felt:has(.throw-stage:not([hidden])) .mobile-quick-bar { position: absolute; bottom: 5px; left: 5px; right: 5px; z-index: 31; }
+  .table-felt:has(.throw-stage:not([hidden])) .self-zone { visibility: hidden; }
+}
+
+.throw-racks > div {
+  display: flex; gap: 1px; position: absolute; pointer-events: none;
+  --back: min(1.65cqw, 1.8cqh, 10px);
+}
+.throw-racks i {
+  width: var(--back); height: calc(1.46 * var(--back)); background: #e5bf65;
+  border-radius: 2px; border: 1px solid #fff2ca; box-shadow: 0 2px #a99972;
+}
+#throwRack0 { bottom: 10%; left: 50%; transform: translateX(-50%); }
+#throwRack2 { top: 10%; left: 50%; transform: translateX(-50%); }
+#throwRack1, #throwRack3 { top: 50%; transform: translate(-50%,-50%) rotate(90deg); }
+#throwRack1 { left: 90%; }
+#throwRack3 { left: 10%; }
+@container (height < 440px) {
+  .throw-racks { display: none; }
+}
+.throw-seat { z-index: 1; }
+#throwRack1 i:nth-child(8), #throwRack3 i:nth-child(8) { margin-right: min(15cqh, 72px); }
+
+/* Keep the round, break and scoring winds visible from each player's seat. */
+.wind-guide {
+  --guide-gold: #ffdb88;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: clamp(12px, 2vw, 32px);
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 16px;
+  color: var(--felt-ink);
+  background: var(--felt-chip);
+  border: 1px solid var(--felt-border);
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: .98rem;
+  line-height: 1.15;
+}
+html[data-felt="linen"] .wind-guide { --guide-gold: #7c4304; }
+.wind-guide:is(:hover, :focus-visible) { border-color: var(--guide-gold); }
+#guideRound { font-size: 1.38rem; font-weight: 800; color: var(--guide-gold); }
+.guide-break, .guide-bonuses { display: flex; align-items: center; }
+.guide-break { gap: .38em; font-weight: 700; }
+#guideArrow { color: var(--guide-gold); font: bold 1.5em/1 system-ui, sans-serif; }
+.guide-condition { margin-inline-start: auto; font-size: .83rem; color: var(--felt-muted); }
+.guide-bonuses { gap: 20px; }
+.wind-bonus {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto auto;
+  text-align: start;
+  column-gap: 7px;
+}
+.wind-bonus b {
+  display: grid;
+  place-items: center;
+  grid-row: 1 / 3;
+  width: 30px;
+  height: 36px;
+  font-size: 1.26rem;
+  color: #183d34;
+  background: #fffaf0;
+  border-radius: 5px;
+  box-shadow: 0 2px 0 #b8ac90;
+}
+.wind-bonus span { color: var(--felt-muted); font-size: .78rem; font-weight: 600; }
+.wind-bonus strong { color: var(--guide-gold); font-size: 1.05rem; font-weight: 800; }
+@media (max-width: 1120px) {
+  .guide-condition { display: none; }
+  .guide-bonuses { margin-inline-start: auto; }
+}
+@media (max-width: 600px) {
+  .wind-guide { min-height: 46px; padding: 4px 8px; gap: 10px; font-size: .88rem; }
+  #guideRound { font-size: 1.08rem; }
+  .guide-break { gap: 2px; }
+  .guide-bonuses { gap: 12px; }
+  .wind-bonus { column-gap: 4px; }
+  .wind-bonus b { width: 25px; height: 31px; font-size: 1.1rem; }
+  .wind-bonus span { font-size: .73rem; }
+  .wind-bonus strong { font-size: .92rem; }
+}
+@media (max-width: 374px) {
+  .wind-guide { padding-inline: 5px; gap: 6px; font-size: .79rem; }
+  #guideRound { font-size: .96rem; }
+  .guide-bonuses { gap: 7px; }
+  .wind-bonus b { width: 22px; height: 29px; font-size: 1rem; }
+  .wind-bonus strong { font-size: .81rem; }
+}
+
+/* Short landscape windows need room for both the guide and the action row. */
+@media (min-width: 560px) and (max-width: 959px) and (max-height: 600px) {
+  .table-felt { gap: 2px; }
+  .wind-guide { min-height: 39px; padding: 3px 10px; }
+  #guideRound { font-size: 1rem; }
+  .wind-bonus b { width: 24px; height: 29px; font-size: 1rem; }
+  .wind-bonus span { font-size: .68rem; }
+  .wind-bonus strong { font-size: .86rem; }
+  .self-zone { gap: 2px; }
+  .player-hand { flex-direction: row; align-items: flex-end; min-height: 0; gap: 2px; padding: 6px 0 1px; }
+  .player-hand .hand-row { display: contents; }
+  .player-hand .tile-btn { height: auto; width: 37px; flex: 0 1 37px; aspect-ratio: 3 / 4; }
+  .tile-preview-strip:empty { display: none; }
+  .seat-top { flex-direction: row; justify-content: center; align-items: center; }
+  .seat-top .seat-backs { display: none; }
+  .mj-tile-sm { width: 19px; height: 25px; }
+  .mobile-quick-bar .mq-btn, .hand-actions .act-btn { min-height: 34px; }
+}
 </style>
 </head>
 <body>
@@ -1607,7 +1811,7 @@ button.rule-tag::after { content: " ⓘ"; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Hong Kong Mahjong</h1>
         <button id="modeBadge" type="button" class="mode-badge" aria-haspopup="dialog" data-text="modeSolo">Solo vs AI</button>
-        <span id="version" class="version-tag" dir="ltr">v006 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v009 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -1626,6 +1830,31 @@ button.rule-tag::after { content: " ⓘ"; }
       <!-- Left Column: Mahjong Felt Table -->
       <section class="pane-table" aria-label="Mahjong table">
         <div class="table-felt">
+          <div id="throwStage" class="throw-stage" hidden>
+            <div class="throw-table">
+              <span class="throw-seat" id="throwSeat2"></span>
+              <span class="throw-seat" id="throwSeat3"></span>
+              <span class="throw-seat" id="throwSeat1"></span>
+              <span class="throw-seat" id="throwSeat0"></span>
+              <div aria-hidden="true" class="throw-racks">
+                <div id="throwRack0"></div><div id="throwRack1"></div>
+                <div id="throwRack2"></div><div id="throwRack3"></div>
+              </div>
+              <div class="throw-center">
+                <strong id="throwTotal" dir="ltr"></strong>
+                <div id="throwDice" aria-hidden="true" dir="ltr"></div>
+                <div id="throwStatus"></div>
+                <div id="throwSummary" role="status"></div>
+                <button type="button" id="throwButton" hidden></button>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="windGuide" class="wind-guide" aria-haspopup="dialog" hidden>
+            <strong id="guideRound"></strong>
+            <span class="guide-break"><b id="guideArrow" dir="ltr" aria-hidden="true"></b><span id="guideSide"></span></span>
+            <span class="guide-condition" data-text="windSet"></span>
+            <span id="guideBonuses" class="guide-bonuses"></span>
+          </button>
           <!-- Compact Status Strip -->
           <div class="table-meta-bar">
             <button type="button" class="rule-tag" id="openingInfo" aria-haspopup="dialog" hidden></button>
@@ -1663,7 +1892,7 @@ button.rule-tag::after { content: " ⓘ"; }
 
           <!-- Middle Row: Left Seat (Seat 1), Center Compass & Rivers, Right Seat (Seat 3) -->
           <div class="table-mid">
-            <div id="seat1" class="seat seat-side seat-left" data-seat="1">
+            <div id="seat1" class="seat seat-side seat-right" data-seat="1">
               <div class="seat-chip">
                 <span class="seat-wind" id="seat1Wind">S</span>
                 <span class="seat-name" id="seat1Name">South</span>
@@ -1695,7 +1924,7 @@ button.rule-tag::after { content: " ⓘ"; }
               <div id="discardPop" class="discard-pop" hidden aria-hidden="true"></div>
             </div>
 
-            <div id="seat3" class="seat seat-side seat-right" data-seat="3">
+            <div id="seat3" class="seat seat-side seat-left" data-seat="3">
               <div class="seat-chip">
                 <span class="seat-wind" id="seat3Wind">N</span>
                 <span class="seat-name" id="seat3Name">North</span>
@@ -1745,6 +1974,8 @@ button.rule-tag::after { content: " ⓘ"; }
             <!-- Action Row -->
             <div class="hand-actions">
               <button id="discardBtn" type="button" class="act-btn primary" data-text="discard">Discard</button>
+              <button type="button" id="flowerWinBtn" class="act-btn win-btn" hidden></button>
+              <button type="button" id="flowerPassBtn" class="act-btn" hidden></button>
               <button id="zimoBtn" type="button" class="act-btn win-btn" hidden data-text="zimo">Self-Draw</button>
               <button id="kongSelfBtn" type="button" class="act-btn" hidden data-text="kong">Kong</button>
               <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
@@ -1992,6 +2223,7 @@ button.rule-tag::after { content: " ⓘ"; }
               </select>
             </label>
             <label class="switch-row"><input id="rFlowerMinFan" type="checkbox" checked><span data-text="ruleFlowerMinFan">Flowers count toward min fan</span></label>
+              <label class="switch-row"><input id="rFlowerWin" type="checkbox"><span data-text="ruleFlowerWin">Flower win · 7 / 8</span></label>
             <label class="switch-row"><input id="rAllowBaoZimo" type="checkbox" checked><span data-text="ruleBaoZimo">Bao Zimo (Self-draw penalty)</span></label>
             <label class="switch-row"><input id="rMultiRon" type="checkbox"><span data-text="ruleMultiRon">Multiple Ron</span></label>
             <label class="switch-row"><input id="rStreakOnDraw" type="checkbox" checked><span data-text="ruleStreakDraw">Keep dealer on draw</span></label>
@@ -2139,7 +2371,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
         <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=hongkong-mahjong&amp;v=v006&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion</a>
-        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
+        <a id="moreApps" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
   </dialog>
@@ -2159,7 +2391,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v008';
+const RELEASE = 'v009';
 </script>
 <script>
 'use strict';
@@ -2343,6 +2575,7 @@ const messages = {
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
+    "ioConcealedKong": "A kong is concealed. You can export the record after this hand ends.",
     "ioLoaded": "Record loaded.",
     "ioError": "Invalid record text.",
     "copyLink": "Copy Link",
@@ -2633,6 +2866,7 @@ const messages = {
     "copy": "複製",
     "downloadTxt": "下載 .txt",
     "loadRecord": "載入貼上牌譜",
+    "ioConcealedKong": "本手有暗槓，結束驗牌後才能匯出牌譜。",
     "ioLoaded": "已還原牌譜。",
     "ioError": "牌譜格式無效。",
     "copyLink": "複製連結",
@@ -3077,6 +3311,107 @@ if (messages["id"]) Object.assign(messages["id"], {"paceLabel":"Tempo permainan"
 if (messages["vi"]) Object.assign(messages["vi"], {"paceLabel":"Nhịp đánh bài","paceNormal":"Chuẩn (~1s)","paceSlow":"Chậm (~1.5s)","paceFast":"Nhanh","actAnkan":"Càng kín","actKakan":"Càng thêm","actFlower":"Hoa"});
 
 if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหวะการเล่น","paceNormal":"ปกติ (~1วิ)","paceSlow":"ช้า (~1.5วิ)","paceFast":"เร็ว","actAnkan":"กังปิด","actKakan":"กังเพิ่ม","actFlower":"ไพ่ดอกไม้"});
+
+for (const [code, labels] of Object.entries({
+  "en": {"copyFailed":"Copy failed","pointDealer":"Dealer"},
+  "zh-TW": {"copyFailed":"複製失敗","pointDealer":"莊家"},
+  "zh-CN": {"copyFailed":"复制失败","pointDealer":"庄家"},
+  "ja": {"copyFailed":"コピーできませんでした","pointDealer":"親"},
+  "ko": {"copyFailed":"복사 실패","pointDealer":"친"},
+  "es": {"copyFailed":"No se pudo copiar","pointDealer":"Repartidor"},
+  "pt": {"copyFailed":"Falha ao copiar","pointDealer":"Distribuidor"},
+  "fr": {"copyFailed":"Échec de la copie","pointDealer":"Donneur"},
+  "de": {"copyFailed":"Kopieren fehlgeschlagen","pointDealer":"Geber"},
+  "it": {"copyFailed":"Copia non riuscita","pointDealer":"Mazziere"},
+  "ru": {"copyFailed":"Не удалось скопировать","pointDealer":"Сдающий"},
+  "tr": {"copyFailed":"Kopyalama başarısız","pointDealer":"Dağıtıcı"},
+  "ar": {"copyFailed":"تعذّر النسخ","pointDealer":"الموزّع"},
+  "hi": {"copyFailed":"कॉपी नहीं हुआ","pointDealer":"डीलर"},
+  "bn": {"copyFailed":"কপি করা যায়নি","pointDealer":"ডিলার"},
+  "id": {"copyFailed":"Gagal menyalin","pointDealer":"Pembagi"},
+  "vi": {"copyFailed":"Không thể sao chép","pointDealer":"Người chia bài"},
+  "th": {"copyFailed":"คัดลอกไม่สำเร็จ","pointDealer":"เจ้ามือ"}
+})) {
+  if (messages[code]) Object.assign(messages[code], labels);
+}
+
+// Public wall-opening sequence.
+for (const [code, labels] of Object.entries({
+  "en": ["Roll dice","Skip","Dealing","Seat wind","Seat flower"],
+  "zh-TW": ["擲骰子","跳過動畫","發牌中","門風","正花"],
+  "zh-CN": ["掷骰子","跳过动画","发牌中","门风","正花"],
+  "ja": ["サイコロを振る","スキップ","配牌中","自風","正花"],
+  "ko": ["주사위 굴리기","건너뛰기","배패 중","자풍","정화"],
+  "es": ["Tirar dados","Omitir","Repartiendo","Viento propio","Flor propia"],
+  "pt": ["Lançar dados","Pular","Distribuindo","Vento pessoal","Flor pessoal"],
+  "fr": ["Lancer les dés","Passer","Distribution","Vent du siège","Fleur du siège"],
+  "de": ["Würfeln","Überspringen","Austeilen","Sitzwind","Eigene Blume"],
+  "it": ["Lancia i dadi","Salta","Distribuzione","Vento di posto","Fiore di posto"],
+  "ru": ["Бросить кубики","Пропустить","Раздача","Свой ветер","Свой цветок"],
+  "tr": ["Zar at","Atla","Dağıtılıyor","Koltuk rüzgârı","Koltuk çiçeği"],
+  "ar": ["رمِ النرد","تخطّ","توزيع","ريح المقعد","زهرة المقعد"],
+  "hi": ["पासे फेंकें","छोड़ें","बाँटना","सीट की हवा","सीट का फूल"],
+  "bn": ["পাশা ফেলুন","এড়িয়ে যান","বণ্টন","আসনের বাতাস","আসনের ফুল"],
+  "id": ["Lempar dadu","Lewati","Membagikan","Angin kursi","Bunga kursi"],
+  "vi": ["Gieo xúc xắc","Bỏ qua","Chia bài","Gió nhà","Hoa nhà"],
+  "th": ["ทอยลูกเต๋า","ข้าม","แจกไพ่","ลมประจำที่","ดอกไม้ประจำที่"]
+})) {
+  const d = messages[code];
+  [d.rollDice, d.skipRoll, d.dealTiles, d.ownWindLabel, d.ownFlowerLabel] = labels;
+}
+
+// Optional self-drawn flower wins. The choice precedes the next draw.
+for (const [lang, labels] of Object.entries({
+  'zh-TW':['花糊（七花自摸 3 番、八花 8 番）','小花糊','大花糊','繼續打'],
+  'zh-CN':['花糊（七花自摸 3 番、八花 8 番）','小花糊','大花糊','继续打'],
+  en:['Flower win','Seven flowers','Eight flowers','Continue'],
+  ja:['花和了','小花和','大花和','続ける'],
+  ko:['꽃패 화료','꽃패 일곱 장','꽃패 여덟 장','계속'],
+  es:['Victoria con flores','Siete flores','Ocho flores','Continuar'],
+  pt:['Vitória com flores','Sete flores','Oito flores','Continuar'],
+  fr:['Victoire par fleurs','Sept fleurs','Huit fleurs','Continuer'],
+  de:['Blumensieg','Sieben Blumen','Acht Blumen','Weiter'],
+  it:['Vittoria con fiori','Sette fiori','Otto fiori','Continua'],
+  ru:['Победа на цветах','Семь цветов','Восемь цветов','Продолжить'],
+  tr:['Çiçekle kazan','Yedi çiçek','Sekiz çiçek','Devam'],
+  ar:['الفوز بالزهور','سبع زهرات','ثماني زهرات','متابعة'],
+  hi:['फूलों से जीत','सात फूल','आठ फूल','जारी रखें'],
+  bn:['ফুল দিয়ে জয়','সাতটি ফুল','আটটি ফুল','চালিয়ে যান'],
+  id:['Menang bunga','Tujuh bunga','Delapan bunga','Lanjut'],
+  vi:['Thắng bằng hoa','Bảy hoa','Tám hoa','Tiếp tục'],
+  th:['ชนะด้วยดอกไม้','เจ็ดดอก','แปดดอก','เล่นต่อ']
+})) {
+  const d = messages[lang];
+  [d.ruleFlowerWin,d.fan_sevenFlowers,d.fan_eightFlowers,d.flowerContinue] = labels;
+  if (!lang.startsWith('zh')) d.ruleFlowerWin += ' · 7 → 3 / 8 → 8';
+}
+
+// Compact labels for the always-visible table guide.
+for (const [code, labels] of Object.entries({
+  'zh-TW': ['圈風','門風','開門','湊成刻子或槓','剩 {n} 張','自己|右家|對家|左家','下方|右方|上方|左方'],
+  'zh-CN': ['圈风','门风','开门','凑成刻子或杠','剩 {n} 张','自己|右家|对家|左家','下方|右方|上方|左方'],
+  en: ['Round','Seat','Break','Triplet or kong','Wall {n}'],
+  ja: ['場風','自風','開門','刻子か槓子','残り{n}枚'],
+  ko: ['장풍','자풍','개문','커쯔 또는 깡','남은 패 {n}'],
+  es: ['Ronda','Sitio','Corte','Trío o kong','Muro {n}'],
+  pt: ['Rodada','Lugar','Corte','Trinca ou kong','Muro {n}'],
+  fr: ['Tour','Siège','Brèche','Brelan ou kong','Mur {n}'],
+  de: ['Runde','Platz','Schnitt','Drilling oder Kong','Mauer {n}'],
+  it: ['Giro','Posto','Taglio','Tris o kong','Muro {n}'],
+  ru: ['Круг','Место','Разрыв','Понг или конг','Стена {n}'],
+  tr: ['Tur','Yer','Kesim','Üçlü veya kong','Duvar {n}'],
+  ar: ['الجولة','المقعد','الفتح','ثلاثية أو كونغ','الجدار {n}'],
+  hi: ['दौर','सीट','कट','तिकड़ी या कॉन्ग','दीवार {n}'],
+  bn: ['পর্ব','আসন','কাট','তিনটি বা কং','দেয়াল {n}'],
+  id: ['Ronde','Kursi','Potong','Tiga atau kong','Tembok {n}'],
+  vi: ['Vòng','Ghế','Mở','Bộ ba hoặc kong','Còn {n}'],
+  th: ['รอบ','ที่นั่ง','เปิด','ตองหรือกัง','เหลือ {n}']
+})) {
+  const d = messages[code];
+  [d.guideRound, d.guideSeat, d.guideBreak, d.windSet, d.guideWall] = labels;
+  d.guideSides = labels[5] || '↓|→|↑|←';
+  d.guidePositions = labels[6] || d.guideSides;
+}
 </script>
 <script>
 /*
@@ -4408,6 +4743,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     allowBaoZimo: true,           // 包自摸（十二落抬／大三元／大四喜／清一色）
     multiRon: false,              // false = 截胡, true = 一炮多響
     streakOnDraw: true,           // 流局連莊
+    flowerWin: false,             // Optional HK small / great flower win
     flowerCountsForMinFan: true,  // 花牌是否計入起糊番數
     allowRenhu: true              // 人糊 (10 番)
   };
@@ -4428,6 +4764,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   function normalizeRules(r) {
     const o = Object.assign({}, DEFAULT_RULES, r || {});
     o.withFlowers = Boolean(o.withFlowers);
+    o.flowerWin = o.withFlowers && Boolean(o.flowerWin);
     o.minFan = [0, 1, 3].includes(Number(o.minFan)) ? Number(o.minFan) : 3;
     o.maxFan = [8, 10, 13].includes(Number(o.maxFan)) ? Number(o.maxFan) : 13;
     o.payMode = o.payMode === 'half' ? 'half' : 'full';
@@ -4458,7 +4795,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       r.payMode === 'half' ? 0 : 1, r.basePts, r.winds, r.ironWall,
       r.allowBaoZimo ? 1 : 0, r.multiRon ? 1 : 0,
       r.streakOnDraw ? 1 : 0, r.flowerCountsForMinFan ? 1 : 0,
-      r.allowRenhu ? 1 : 0
+      r.allowRenhu ? 1 : 0, r.flowerWin ? 1 : 0
     ].join('.');
   }
 
@@ -4478,7 +4815,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       multiRon: p[8] === '1',
       streakOnDraw: p[9] === '1',
       flowerCountsForMinFan: p[10] === '1',
-      allowRenhu: p[11] === '1'
+      allowRenhu: p[11] === '1', flowerWin: p[12] === '1'
     });
   }
 
@@ -4566,7 +4903,8 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       copy.players.forEach((p, idx) => {
         if (idx !== targetSeat) {
           p.hand = p.hand.map(() => -1);
-          p.melds = p.melds.map(m => m.kind === 'ankan' ? Object.assign({}, m, { uids: [] }) : m);
+          p.melds = p.melds.map(m => m.kind === 'ankan'
+            ? { kind: 'ankan', tile: -1, uids: [], fromSeat: m.fromSeat } : m);
         }
       });
       const ownPending = targetSeat >= 0 && copy.pendingClaims && copy.pendingClaims[targetSeat];
@@ -4574,9 +4912,11 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       const ownDecl = targetSeat >= 0 && copy.claimDeclarations && copy.claimDeclarations[targetSeat];
       copy.claimDeclarations = ownDecl ? { [targetSeat]: ownDecl } : {};
       if (Array.isArray(copy.log)) {
-        copy.log = copy.log.map(ev => (ev && ev.type === 'draw' && ev.seat !== targetSeat)
-          ? { type: 'draw', seat: ev.seat }
-          : ev);
+        copy.log = copy.log.map(ev => {
+          if (!ev || ev.seat === targetSeat) return ev;
+          if (ev.type === 'draw' || ev.type === 'ankan') return { type: ev.type, seat: ev.seat };
+          return ev;
+        });
       }
     }
     return copy;
@@ -4705,7 +5045,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     }
     const seasonTiles = flowers.map(u => T.tileType(u)).filter(t => t >= 34 && t <= 37);
     const plantTiles = flowers.map(u => T.tileType(u)).filter(t => t >= 38 && t <= 41);
-    if (seasonTiles.length === 4 && plantTiles.length === 4) {
+    if (!rules.flowerWin && seasonTiles.length === 4 && plantTiles.length === 4) {
       items.push({ key: 'eightFlowers', fan: 8, isFlower: true, isLimit: true });
       return items;
     }
@@ -5120,6 +5460,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     const actions = [];
     if (state.phase !== 'playing' || state.turnPhase !== 'discard' || state.currentTurn !== seat) return actions;
 
+    if (state.flowerOffer) return [{ type: 'flowerWin' }, { type: 'flowerPass' }];
     if (state.lastDrawnUid != null && p.hand.includes(state.lastDrawnUid)) {
       if (canLegallyWin(state, seat, T.tileType(state.lastDrawnUid), true, false)) {
         actions.push({ type: 'zimo' });
@@ -5147,13 +5488,62 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     return actions;
   }
 
-  function drawFromDeadWallWithFlowers(state, seat) {
+  // HK flower wins are optional self-draws. No one else's flower is claimed.
+  function offerFlowers(state, seat, resume) {
+    const flowers = state.players[seat].flowers;
+    if (!state.rules.flowerWin || flowers.length < 7) return false;
+    state.currentTurn = seat;
+    state.turnPhase = 'discard';
+    state.flowerOffer = { resume, count: flowers.length };
+    return true;
+  }
+
+  function resolveFlowers(state, seat, action, opts) {
+    const offer = state.flowerOffer;
+    const p = state.players[seat];
+    if (!state.rules.flowerWin || offer.count !== p.flowers.length || ![7,8].includes(offer.count) ||
+        !['flowerWin','flowerPass'].includes(action.type)) throw Error('Choose flower win or continue');
+    if (!opts.skipUndo) pushUndo(state);
+    markActionApplied(state, opts);
+    delete state.flowerOffer;
+    if (action.type === 'flowerWin') {
+      const fan = offer.count === 7 ? 3 : 8;
+      const key = fan === 3 ? 'sevenFlowers' : 'eightFlowers';
+      state.lastDrawnUid = null;
+      return settleWinners(state, [{
+        seat, isZimo:true, winUid:p.flowers.at(-1), fan, tai:fan, rawFan:fan, capped:false,
+        items:[{ key, fan, tai:fan }], decomp:null, baoSeat:null, baoReason:null
+      }], null, true);
+    }
+    if (offer.resume === 'opening') {
+      state.currentTurn = state.dealerSeat;
+      state.lastDrawnUid = state.players[state.dealerSeat].hand.at(-1);
+      return state;
+    }
+    if (offer.resume === 'firstDraw') return drawNextTileForSeat(state, seat);
+    const uid = drawFromDeadWallWithFlowers(state, seat, offer.resume);
+    if (state.flowerOffer) return state;
+    if (uid === null) return finishExhaustiveDraw(state);
+    p.hand.push(uid);
+    p.hand = T.sortTiles(p.hand);
+    p.hasDrawnOrMelded = true;
+    state.lastDrawnUid = uid;
+    state.justDrewFromKong = offer.resume === 'kong';
+    state.isLastWallTile = state.wallEnd - state.wallStart <= state.rules.ironWall;
+    return state;
+  }
+
+  function drawFromDeadWallWithFlowers(state, seat, resume = 'kong') {
     const p = state.players[seat];
     while (state.wallEnd > state.wallStart) {
       const uid = state.wall[--state.wallEnd];
       if (state.rules.withFlowers && T.isFlower(uid)) {
         p.flowers.push(uid);
         state.log.push({ type: 'flower', seat, uid, source: 'deadWall' });
+        if (resume !== 'opening' && offerFlowers(state, seat, resume)) {
+          state.lastDrawnUid = null;
+          return null;
+        }
         continue;
       }
       return uid;
@@ -5175,7 +5565,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
           for (const fuid of fls) {
             p.flowers.push(fuid);
             state.log.push({ type: 'flower', seat, uid: fuid, source: 'opening' });
-            const rep = drawFromDeadWallWithFlowers(state, seat);
+            const rep = drawFromDeadWallWithFlowers(state, seat, 'opening');
             if (rep !== null) p.hand.push(rep);
           }
           p.hand = T.sortTiles(p.hand);
@@ -5279,6 +5669,13 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       redoStack: []
     };
 
+    // Wait for the actual throw before exposing or dealing any tiles.
+    if (o.deferDeal) {
+      state.phase = state.turnPhase = 'opening';
+      state.throwId = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+      return state;
+    }
+
     // Deal 13 tiles to each seat, plus 14th to dealer
     // Older fixtures use the original one-at-a-time order. Live tables take two stacks at a time.
     for (let taken = 0; taken < 13;) {
@@ -5299,6 +5696,17 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       state.lastDrawnUid = players[dealerSeat].hand[players[dealerSeat].hand.length - 1];
     }
     state.log.push({ type: 'deal', dealerSeat, roundWind, streak, handNumber });
+    if (rules.flowerWin) {
+      const owner = players.findIndex(p => p.flowers.length >= 7);
+      if (owner >= 0) {
+        // Non-dealer opening seven: offer just before their first draw, unless they meld first.
+        if (owner !== dealerSeat && players[owner].flowers.length === 7) players[owner].openingSeven = true;
+        else {
+          offerFlowers(state, owner, 'opening');
+          if (owner !== dealerSeat) state.lastDrawnUid = null;
+        }
+      }
+    }
     return state;
   }
 
@@ -5385,12 +5793,18 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     state.pendingClaims = {};
     state.claimDeclarations = {};
 
+    if (p.openingSeven) {
+      delete p.openingSeven;
+      if (!p.melds.length && offerFlowers(state, seat, 'firstDraw')) return state;
+    }
     let drawn = state.wall[state.wallStart++];
     state.log.push({ type: 'draw', seat, uid: drawn });
     while (state.rules.withFlowers && T.isFlower(drawn)) {
       p.flowers.push(drawn);
       state.log.push({ type: 'flower', seat, uid: drawn, source: 'draw' });
-      drawn = drawFromDeadWallWithFlowers(state, seat);
+      if (offerFlowers(state, seat, 'draw')) return state;
+      drawn = drawFromDeadWallWithFlowers(state, seat, 'draw');
+      if (state.flowerOffer) return state;
       if (drawn === null) return finishExhaustiveDraw(state);
     }
     p.hand.push(drawn);
@@ -5442,6 +5856,10 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       };
     });
 
+    return settleWinners(state, scoredWinners, discarderSeat, isZimo);
+  }
+
+  function settleWinners(state, scoredWinners, discarderSeat, isZimo) {
     const deltas = computePointDeltas(scoredWinners, discarderSeat, state.rules);
     for (let s = 0; s < 4; s++) state.scores[s] += deltas[s];
 
@@ -5483,6 +5901,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       throw new Error('Not seat ' + seat + ' discard turn');
     }
     const p = state.players[seat];
+    if (state.flowerOffer) throw Error('Resolve flower offer before discarding');
     const idx = p.hand.indexOf(uid);
     if (idx < 0) throw new Error('Tile not in hand');
     if (!o.skipUndo) pushUndo(state);
@@ -5525,6 +5944,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       throw new Error('Invalid self action timing');
     }
     const p = state.players[seat];
+    if (state.flowerOffer) return resolveFlowers(state, seat, action, o);
     if (action.type === 'zimo') {
       if (state.lastDrawnUid == null || !p.hand.includes(state.lastDrawnUid)) {
         throw new Error('Cannot zimo without drawing a tile');
@@ -5547,6 +5967,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       state.dealerFirstDiscardDone = true;
       state.log.push({ type: 'ankan', seat, tileType: action.tileType });
       const rep = drawFromDeadWallWithFlowers(state, seat);
+      if (state.flowerOffer) return state;
       if (rep === null) return finishExhaustiveDraw(state);
       p.hand.push(rep);
       p.hand = T.sortTiles(p.hand);
@@ -5582,6 +6003,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       meld.addedUid = extraUid;
       state.dealerFirstDiscardDone = true;
       const rep = drawFromDeadWallWithFlowers(state, seat);
+      if (state.flowerOffer) return state;
       if (rep === null) return finishExhaustiveDraw(state);
       p.hand.push(rep);
       p.hand = T.sortTiles(p.hand);
@@ -5663,6 +6085,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       state.pendingClaims = {};
       state.claimDeclarations = {};
       const rep = drawFromDeadWallWithFlowers(state, discarderSeat);
+      if (state.flowerOffer) return state;
       if (rep === null) return finishExhaustiveDraw(state);
       p.hand.push(rep);
       p.hand = T.sortTiles(p.hand);
@@ -5697,6 +6120,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       state.pendingClaims = {};
       state.claimDeclarations = {};
       const rep = drawFromDeadWallWithFlowers(state, winner.seat);
+      if (state.flowerOffer) return state;
       if (rep === null) return finishExhaustiveDraw(state);
       wp.hand.push(rep);
       wp.hand = T.sortTiles(wp.hand);
@@ -5748,6 +6172,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       wallStart: state.wallStart,
       wallEnd: state.wallEnd,
       players: state.players,
+      ...(state.flowerOffer ? { flowerOffer: state.flowerOffer } : {}),
       lastDrawnUid: state.lastDrawnUid,
       lastDiscard: state.lastDiscard,
       pendingClaims: state.pendingClaims,
@@ -6084,7 +6509,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
         handCount: pl.hand.length,
         melds: pl.melds.map(m => ({
           kind: m.kind,
-          tile: m.tile,
+          tile: m.kind === 'ankan' && idx !== seat && state.phase !== 'ended' ? -1 : m.tile,
           uids: m.kind === 'ankan' ? [] : m.uids.slice(),
           fromSeat: m.fromSeat
         })),
@@ -6107,7 +6532,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       }
       for (const m of pl.melds) {
         if (m.kind === 'ankan') {
-          if (pl.seat === pubView.seat) vis[m.tile] += 4;
+          if (m.tile >= 0) vis[m.tile] += 4;
         } else {
           for (const u of m.uids) {
             const t = T.tileType(u);
@@ -6500,6 +6925,9 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     const openMelds = me.melds.length;
     const minFan = pubView.rules.minFan;
     const myShantenBefore = calculateShanten(counts, openMelds);
+    // In three-fan games, avoid racing toward an ineligible mixed hand.
+    const flushSuit = lv === 6 && minFan === 3 && estimateGuaranteedFan(counts, pubView) < minFan
+      ? halfFlushSuit(counts, me.melds) : -1;
 
     let maxThreat = 0;
     for (const pl of pubView.players) {
@@ -6600,6 +7028,9 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       }
 
       let ev = -shPenalty + ukeireGain + fanGain + flexDiscardBonus + nextQual * 0.9 + tenpaiBonus - dangerPenalty;
+      if (flushSuit >= 0 && T.suitOfType(t) < 3 && T.suitOfType(t) !== flushSuit && !hasMajorDanger) {
+        ev += 1300; // Can trade one shanten for a feasible three-fan suit.
+      }
       let advice = 'balance';
       if (maxThreat >= 0.80 && hasMajorDanger && uk.shanten >= 2 && danger.level === 'safe') {
         advice = 'fold';
@@ -6672,6 +7103,8 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   function chooseSelfAction(pubView, selfActions, level, rng) {
     const lv = Math.max(1, Math.min(6, Number(level) || 3));
     const r = rng || Math.random;
+    const flower = selfActions.find(a => a.type === 'flowerWin');
+    if (flower) return flower;
     const zimo = selfActions.find(a => a.type === 'zimo');
     if (zimo) return zimo;
 
@@ -6690,6 +7123,15 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       }
     }
     return null;
+  }
+
+  function halfFlushSuit(counts, melds) {
+    const sizes = [0, 0, 0, 0];
+    for (let i = 0; i < 34; i++) sizes[T.suitOfType(i)] += counts[i];
+    for (const m of melds) sizes[T.suitOfType(m.tile)] += 3;
+    const suit = sizes.indexOf(Math.max(...sizes.slice(0, 3)));
+    const compatible = melds.every(m => [3, suit].includes(T.suitOfType(m.tile)));
+    return compatible && sizes[suit] >= 6 && sizes[suit] + sizes[3] >= 9 ? suit : -1;
   }
 
   function chooseClaim(pubView, legalClaims, level, rng) {
@@ -6733,6 +7175,11 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       // Min-Fan Awareness: keep chi/pong fast when it genuinely reaches minFan
       // (already holds flowers/honors/flush/pinghu potential, or already 1-shanten -> tenpai)
       if (lv >= 4 && minFan >= 3 && guarBefore < minFan) {
+        if (lv === 6 && minFan === 3) {
+          const target = halfFlushSuit(counts, me.melds);
+          if (target >= 0 && clSuit < 3 && clSuit !== target) continue;
+          if (target < 0 && cl.type === 'chi') continue;
+        }
         if (cl.type === 'pong' && goingFlush && clSuit !== domSuit && clSuit <= 2) {
           continue;
         }
@@ -7245,10 +7692,10 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   }
 
   // handNumber is cumulative and includes dealer repeats. A wind has four seats.
-  function windHand(wind, dealer) {
+  function windHand(wind, dealer, full = false) {
     const n = 1 + (dealer - (state.initialDealerSeat ?? 0) + 4) % 4;
     const label = windLabel(wind);
-    if (getActiveLang().startsWith('zh')) return label + '一二三四'[n - 1] + '局';
+    if (getActiveLang().startsWith('zh')) return label + (full ? (getActiveLang() === 'zh-TW' ? '風' : '风') : '') + '一二三四'[n - 1] + '局';
     return label + n;
   }
 
@@ -7295,6 +7742,8 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   }
 
   function startNewHand(opts) {
+    if (playMode === 'p2p' && activeTransport && !activeTransport.isHost) { showToast(t('waitHost')); return; }
+    stopThrow();
     cleanup();
     const o = { ...opts };
     const continuing = o.keepScores && state;
@@ -7327,7 +7776,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     const baseScores = o.keepScores && state ? state.scores.slice() : [0, 0, 0, 0];
     state = C.createNewHand({
       initialDealerSeat,
-      dice: rollDice(),
+      deferDeal: true,
       rules,
       dealerSeat: o.dealerSeat != null ? o.dealerSeat : 0,
       roundWind: o.roundWind != null ? o.roundWind : 0,
@@ -7340,12 +7789,9 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     });
 
     viewingSeat = playMode === 'p2p' ? p2pSeat : 0;
-    if (playMode === 'local' && seatTypes[state.currentTurn] === 'human') {
-      viewingSeat = state.currentTurn;
-      showPassCurtain(viewingSeat);
-    } else {
-      hidePassCurtain();
-    }
+    $('passCurtain').hidden = true;
+    if (playMode === 'local') viewingSeat = isHumanSeat(state.dealerSeat) ? state.dealerSeat : Math.max(0, seatTypes.indexOf('human'));
+    setMobileTab('table');
 
     savePrefs();
     renderModeBadge();
@@ -7375,17 +7821,21 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     const sizeCls = o.sizeClass || 'mj-tile-sm';
     const calledUid = m.calledUid !== undefined ? m.calledUid
       : (m.kind !== 'ankan' && m.kind !== 'chi' && m.fromSeat !== undefined && Array.isArray(m.uids) && m.uids.length ? m.uids[m.uids.length - 1] : null);
-    const tiles = m.kind === 'ankan'
-      ? [0, 1, 2, 3].map((idx) => '<span class="meld-tile ' + sizeCls + '">' + ((idx === 1 || idx === 2)
-          ? T.renderTileSvg(m.tile, { isType: true, showIndex: prefs.showIndex })
-          : T.renderTileSvg(0, { faceDown: true })) + '</span>')
+    // Table, callout and shared-screen play all keep concealed kongs face down until settlement.
+    const ankan = m.kind === 'ankan';
+    const hide = ankan && (state.phase !== 'ended' || !Number.isInteger(m.tile) || m.tile < 0);
+    const tiles = ankan
+      ? Array.from({ length: 4 }, () => '<span class="meld-tile ' + sizeCls + '">' + (hide
+          ? T.renderTileSvg(0, { faceDown: true })
+          : T.renderTileSvg(m.tile, { isType: true, showIndex: prefs.showIndex })) + '</span>')
       : m.uids.map(u => {
           const isCalled = calledUid !== null && u === calledUid;
           return '<span class="meld-tile ' + sizeCls + (isCalled ? ' called-tile' : '') + '">' +
             T.renderTileSvg(u, { showIndex: prefs.showIndex }) + '</span>';
         });
     const freshCls = o.isFresh ? ' meld-fresh' : '';
-    return '<div class="meld-group' + freshCls + '" data-meld-type="' + m.tile + '">' + tiles.join('') + '</div>';
+    const attr = hide ? '' : ' data-meld-type="' + m.tile + '"';
+    return '<div class="meld-group' + freshCls + '"' + attr + '>' + tiles.join('') + '</div>';
   }
 
   function hasLocalHumanClaimPending() {
@@ -7510,7 +7960,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     const deckCnt = rules.withFlowers ? 144 : 136;
     const payLbl = rules.payMode === 'half' ? t('payHalfShort') : t('payFullShort');
     $('ruleTag').textContent = `${deckCnt} · ${rules.minFan}–${rules.maxFan}F · ${payLbl}${rules.allowBaoZimo ? ' · Bao' : ''}`;
-    $('wallMeta').textContent = `${windHand(state.roundWind, state.dealerSeat)} · ${remWall}`;
+    $('wallMeta').textContent = t('guideWall', { n: remWall });
 
     const cb = $('cryptoBadge');
     if (cb) {
@@ -7691,6 +8141,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   }
 
   function onTileClick(uid) {
+    if (state?.flowerOffer) return;
     if (!state || state.phase !== 'playing') return;
     const isMyTurn = state.turnPhase === 'discard' && state.currentTurn === viewingSeat && isLocalControlSeat(viewingSeat);
     if (!isMyTurn) {
@@ -7703,7 +8154,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   }
 
   function performHumanDiscard(uid) {
-    if (!state || state.phase !== 'playing' || state.turnPhase !== 'discard' || state.currentTurn !== viewingSeat) return;
+    if (!state || state.flowerOffer || state.phase !== 'playing' || state.turnPhase !== 'discard' || state.currentTurn !== viewingSeat) return;
     if (!isLocalControlSeat(viewingSeat)) return;
 
     if (isP2PGuest()) {
@@ -7755,6 +8206,14 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     $('hintBtn').disabled = !canActSelf || !isEvalAllowedForSeat(viewingSeat);
 
     const selfActs = canActSelf ? C.getSelfActions(state, viewingSeat) : [];
+    const choosing = selfActs.some(a => a.type === 'flowerWin');
+    $('flowerWinBtn').hidden = $('flowerPassBtn').hidden = !choosing;
+    if (choosing) {
+      $('flowerWinBtn').textContent = t(state.flowerOffer.count === 7 ? 'fan_sevenFlowers' : 'fan_eightFlowers')
+        + ' · ' + t('fanTotal', { n: state.flowerOffer.count === 7 ? 3 : 8 });
+      $('flowerPassBtn').textContent = t('flowerContinue');
+      $('discardBtn').hidden = $('hintBtn').hidden = $('clearSelBtn').hidden = true;
+    }
     const hasZimo = selfActs.some(a => a.type === 'zimo');
     const kongAct = selfActs.find(a => a.type === 'ankan' || a.type === 'kakan');
 
@@ -7865,7 +8324,9 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     $('trackerSummary').textContent = `${totalRem} / 136`;
 
     const waitsEl = $('waitsSummary');
-    if (waitsEl) {
+    if (waitsEl && state.phase === 'opening') {
+      waitsEl.textContent = waitingForStart ? t('waitHost') : t('rollDice') + ' · ' + seatDisplayName(rollerSeat());
+    } else if (waitsEl) {
       const pl = state.players[viewingSeat];
       if (pl.hand.length % 3 === 1) {
         const waits = C.getWaitsForCounts(handCounts, pl.melds.length);
@@ -7885,13 +8346,17 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       const slice = state.log.slice(-80);
       logEl.innerHTML = slice.map(ev => {
         const who = ev.seat != null ? '<span class="log-seat">' + seatDisplayName(ev.seat) + '</span>' : '';
-        if (ev.type === 'deal') return '<li>' + windLabel(ev.roundWind) + ev.handNumber + ' · ' + seatDisplayName(ev.dealerSeat) + ' ' + t('dealerMark') + '</li>';
+        if (ev.type === 'deal') return '<li>' + windHand(ev.roundWind, ev.dealerSeat, true) + ' · ' + seatDisplayName(ev.dealerSeat) + ' ' + t('dealerMark') + '</li>';
         if (ev.type === 'draw') return '<li>' + who + '↗</li>';
         if (ev.type === 'flower') return '<li>' + who + '✿ ' + shortTileLabel(T.tileType(ev.uid)) + '</li>';
         if (ev.type === 'discard') return '<li>' + who + shortTileLabel(T.tileType(ev.uid)) + '</li>';
         if (ev.type === 'chi') return '<li>' + who + t('chi') + ' ' + shortTileLabel(ev.tileType) + '</li>';
         if (ev.type === 'pong') return '<li>' + who + t('pong') + ' ' + shortTileLabel(ev.tileType) + '</li>';
-        if (ev.type === 'kong' || ev.type === 'ankan' || ev.type === 'kakan') return '<li>' + who + t('kong') + ' ' + shortTileLabel(ev.tileType) + '</li>';
+        if (ev.type === 'ankan') {
+          const reveal = state.phase === 'ended' && Number.isInteger(ev.tileType) && ev.tileType >= 0;
+          return '<li>' + who + t('actAnkan') + (reveal ? ' ' + shortTileLabel(ev.tileType) : '') + '</li>';
+        }
+        if (ev.type === 'kong' || ev.type === 'kakan') return '<li>' + who + t('kong') + ' ' + shortTileLabel(ev.tileType) + '</li>';
         if (ev.type === 'zimo') return '<li>' + who + t('zimo') + ' ' + t('fanTotal', { n: ev.fan }) + '</li>';
         if (ev.type === 'ron') return '<li>' + who + t('hu') + ' ' + t('fanTotal', { n: ev.fan }) + '</li>';
         if (ev.type === 'draw_game') return '<li>' + t('drawGame') + '</li>';
@@ -8022,7 +8487,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     $('showdownHands').innerHTML = [0, 1, 2, 3].map(s => {
       const pl = state.players[s];
       const meldsHtml = pl.melds.map(renderMeldHtml).join('');
-      const handHtml = pl.hand.map(u => '<span class="mj-tile-sm">' + T.renderTileSvg(u, { showIndex: prefs.showIndex }) + '</span>').join('');
+      const handHtml = [...pl.flowers, ...pl.hand].map(u => '<span class="mj-tile-sm">' + T.renderTileSvg(u, { showIndex: prefs.showIndex }) + '</span>').join('');
       return '<div class="sd-row"><div class="sd-head">' + seatDisplayName(s) + '</div><div class="sd-tiles">' + meldsHtml + handHtml + '</div></div>';
     }).join('');
   }
@@ -8070,7 +8535,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   }
 
   function scheduleAiIfNeeded() {
-    if (waitingForStart && activeTransport) return;
+    if (state?.phase === 'opening' || (waitingForStart && activeTransport)) return;
     clearAiTimer();
     if (!state || state.phase !== 'playing') return;
     const epoch = controllerEpoch;
@@ -8106,8 +8571,8 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
         const pub = AI.makePublicView(state, s);
         const selfActs = C.getSelfActions(state, s);
         const choice = AI.chooseSelfAction(pub, selfActs, seatLevels[s]);
-        if (choice && choice.type === 'zimo') {
-          C.applySelfAction(state, s, { type: 'zimo' }, { skipUndo: true, controllerEpoch: stateEpoch });
+        if (choice && (choice.type === 'zimo' || choice.type === 'flowerWin')) {
+          C.applySelfAction(state, s, choice, { skipUndo: true, controllerEpoch: stateEpoch });
         } else if (choice && (choice.type === 'ankan' || choice.type === 'kakan')) {
           C.applySelfAction(state, s, choice, { skipUndo: true, controllerEpoch: stateEpoch });
         } else {
@@ -8119,8 +8584,14 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     }
   }
 
+  // Full records include every meld and the wall. Keep imports available during play.
+  function hasUnrevealedKong() {
+    return state && state.phase !== 'ended' &&
+      state.players.some(p => p.melds.some(m => m.kind === 'ankan'));
+  }
+
   function renderAll() {
-    if (state) renderOpening();
+    if (state) { renderOpening(); renderThrow(); }
     renderTable();
     renderSidePanels();
   }
@@ -8166,7 +8637,14 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   function handleRedo() {
     if (!state || !state.redoStack.length) { showToast(t('redoEmpty')); return; }
     const next = C.redoState(state);
-    if (next) { clearAiTimer(); state = next; selectedTileUid = null; renderAll(); }
+    if (next) {
+      clearAiTimer();
+      state = next;
+      selectedTileUid = null;
+      renderAll();
+      // Resume only at the live end of solo history. Earlier positions stay paused.
+      if (playMode === 'solo' && !state.redoStack.length && !state.puzzleId) scheduleAiIfNeeded();
+    }
   }
 
   function toggleEval() {
@@ -8272,6 +8750,8 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     $('rIronWall').value = String(r.ironWall);
     $('rWithFlowers').checked = r.withFlowers;
     $('rFlowerMinFan').checked = r.flowerCountsForMinFan;
+    $('rFlowerWin').checked = r.flowerWin;
+    $('rFlowerWin').disabled = !r.withFlowers;
     $('rAllowBaoZimo').checked = r.allowBaoZimo;
     $('rMultiRon').checked = r.multiRon;
     $('rStreakOnDraw').checked = r.streakOnDraw;
@@ -8332,6 +8812,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       winds: Number($('rWinds').value),
       ironWall: Number($('rIronWall').value),
       flowerCountsForMinFan: $('rFlowerMinFan').checked,
+      flowerWin: $('rFlowerWin').checked,
       allowBaoZimo: $('rAllowBaoZimo').checked,
       multiRon: $('rMultiRon').checked,
       streakOnDraw: $('rStreakOnDraw').checked,
@@ -8378,6 +8859,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     announcedPoints = '';
     if (!P2P) { showToast(t('onlineOnly')); return; }
     cleanup({ closeTransport: true, resetP2PState: true });
+    stopThrow();
     playMode = 'p2p';
     p2pRole = opts.role || 'player';
     p2pRoomCode = P2P.normalizeRoomCode(opts.roomCode) || P2P.genRoomCode();
@@ -8451,7 +8933,9 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   }
 
   function makeSanitizedSnapshotForSeat(st, targetSeat) {
-    return C.sanitizeStateForPlayer(st, targetSeat);
+    const snapshot = C.sanitizeStateForPlayer(st, targetSeat);
+    if (st.phase === 'opening' && thrownDice()) snapshot.throwElapsed = performance.now() - throwStart;
+    return snapshot;
   }
 
   function makeSanitizedSnapshotForSpectator(st) {
@@ -8461,6 +8945,14 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   function handleP2PMessage(msg, fromPeer) {
     if (waitingForStart && activeTransport?.isHost) return;
     if (!msg || !msg.type) return;
+    if (msg.type === 'roll_dice') {
+      const peer = p2pPeers.get(fromPeer);
+      if (activeTransport?.isHost && state?.phase === 'opening' &&
+          peer?.role === 'player' && peer.seat === rollerSeat() && isHumanSeat(peer.seat) &&
+          msg.throwId === state.throwId) beginThrow();
+      return;
+    }
+    if (state?.phase === 'opening' && msg.type !== 'sync_state') return;
     if (msg.type === 'sync_state' && msg.state) {
       if (activeTransport?.isHost) return;
       if (activeTransport && activeTransport.isHost) return;
@@ -8471,7 +8963,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       const wasWaiting = waitingForStart;
       waitingForStart = Boolean(msg.waitingForStart);
       state = msg.state;
-      if (wasWaiting && !waitingForStart) $('modeDialog').close();
+      if (wasWaiting && !waitingForStart) { $('pointNotice').close(); $('modeDialog').close(); }
       if (Array.isArray(msg.seatTypes) && msg.seatTypes.length === 4) seatTypes = msg.seatTypes.slice();
       if (msg.role === 'spectator' || msg.assignedSeat === -1) {
         p2pRole = 'spectator';
@@ -8484,6 +8976,7 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       syncVisualCuesFromState();
       renderModeBadge();
       showRoomPoints(state.rules);
+      if (state.phase === 'opening' && !waitingForStart) setMobileTab('table');
       renderAll();
       return;
     }
@@ -8585,6 +9078,156 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     return value[0] % n;
   }
 
+  // The host alone cuts the wall. The public animation contains no concealed tiles.
+  let autoRollTimer = null, throwTimer = null, throwKey = '', throwSkipped = false;
+  let throwStart = 0;
+  const isTableHost = () => playMode !== 'p2p' || activeTransport?.isHost;
+  const rollerSeat = () => state.dealerSeat;
+  const rollDuration = () => 4250;
+
+  function stopThrow() {
+    clearTimeout(autoRollTimer);
+    clearTimeout(throwTimer);
+    autoRollTimer = throwTimer = null;
+    throwKey = '';
+    throwSkipped = false;
+    $('throwStage').hidden = true;
+  }
+
+  function beginThrow() {
+    if (!isTableHost() || waitingForStart || state.phase !== 'opening' || state.opening) return;
+    const dice = rollDice();
+    state.opening = C.wallOpening(dice, state.wall.length, state.dealerSeat);
+    throwStart = performance.now();
+    syncAllP2PPeers();
+    renderAll();
+  }
+
+  function finishThrow() {
+    if (!isTableHost() || state.phase !== 'opening') return;
+    stopThrow();
+    const table = state;
+    if (!table.opening) return;
+    state = C.createNewHand({ ...table, dice: table.opening.dice });
+    state.controllerEpoch = table.controllerEpoch;
+    if (playMode === 'local') {
+
+      if (isHumanSeat(viewingSeat)) showPassCurtain(viewingSeat);
+    }
+    afterStateChange();
+  }
+
+  function makeDice(values) {
+    const pips = ['', '5', '19', '159', '1379', '13579', '134679'];
+    return values.map(front => {
+      const top = [0,2,3,1,1,3,2][front];
+      const right = [0,3,1,2,5,6,4][front];
+      const faces = [front, 7 - front, top, 7 - top, right, 7 - right];
+      return '<div class="toss"><div class="cube">' + faces.map(n =>
+        '<span class="die-face d' + n + '">' + Array.from(pips[n], k =>
+          '<i style="grid-area:' + (1 + Math.floor((k - 1) / 3)) + '/' + (1 + (k - 1) % 3) + '"></i>').join('') +
+        '</span>').join('') + '</div></div>';
+    }).join('');
+  }
+
+  function throwSummary() {
+    if (playMode === 'p2p' && p2pRole === 'spectator') return '';
+    const w = (viewingSeat - state.dealerSeat + 4) % 4;
+    return t('ownWindLabel') + ' ' + windLabel(w) + (state.rules.withFlowers ?
+      ' · ' + t('ownFlowerLabel') + ' ' + shortTileLabel(34+w) + ' ' + shortTileLabel(38+w) : '');
+  }
+
+  function thrownDice() {
+    return state.opening?.dice;
+  }
+
+  function paintThrow(ms) {
+    const o = state.opening, dice = thrownDice();
+    const roller = rollerSeat();
+    const total = dice ? dice.reduce((sum, n) => sum+n, 0) : 0;
+    const countEnd = 2150;
+    const counting = dice && ms >= 1000 && ms < countEnd;
+    const reveal = o && ms >= countEnd;
+    const packet = reveal ? Math.max(0, Math.min(17, Math.floor((ms - rollDuration() + 1190) / 65) + 1)) : 0;
+    const step = counting ? Math.min(total, 1 + Math.floor((ms - 1000) * total / (countEnd - 1000))) : 1;
+    const active = reveal ? (packet ? (state.dealerSeat + packet - 1) % 4 : o.side)
+      : (roller + step - 1) % 4;
+    for (let rel = 0; rel < 4; rel++) {
+      const seat = (viewingSeat + rel) % 4;
+      const chip = $('throwSeat' + rel);
+      chip.classList.toggle('lit', seat === active);
+      chip.classList.toggle('east', Boolean(reveal && seat === o.side));
+      const offset = (seat - state.dealerSeat + 4) % 4;
+      const taken = Math.min(12, 4 * Math.floor((packet + 3 - offset) / 4))
+        + Number(packet > 12 + offset) + Number(packet === 17 && !offset);
+      const name = (seat === state.dealerSeat ? t('dealerMark') + ' · ' : '') +
+        seatDisplayName(seat) + (taken ? ' ×' + taken : '');
+      if (chip.textContent !== name) chip.textContent = name;
+      const rack = $('throwRack' + rel);
+      if (rack.childElementCount !== taken) rack.innerHTML = '<i></i>'.repeat(taken);
+    }
+    const button = $('throwButton');
+    button.hidden = !dice ? !isLocalControlSeat(roller) : throwSkipped || ms >= rollDuration();
+    button.textContent = t(dice ? 'skipRoll' : 'rollDice');
+    $('throwTotal').textContent = dice && ms >= 1000 ?
+      dice.join(' + ') + ' = ' + total
+      : t('pointDealer') + ' · ' + seatDisplayName(state.dealerSeat);
+    $('throwStatus').textContent = packet ? t('dealTiles') : reveal
+      ? t('wallBreak').split('·')[0].trim() + ' · ' + openSeatName(o.side) + ' − ' + o.skip
+      : counting ? step + ' / ' + total
+      : seatDisplayName(roller) + ' · ' + (isHumanSeat(roller) ? t('human') : t('ai'));
+    const summary = reveal ? throwSummary() : !dice && button.hidden ? t('rollDice') + ' …' : '';
+    if ($('throwSummary').textContent !== summary) $('throwSummary').textContent = summary;
+    $('throwStage').classList.toggle('settled', throwSkipped);
+  }
+
+  function renderThrow() {
+    if (state.phase !== 'opening' || waitingForStart || (!isTableHost() && !announcedPoints)) {
+      if (throwKey) stopThrow();
+      return;
+    }
+    const dice = thrownDice();
+    const key = state.throwId + (dice ? '-roll' : '-ready');
+    if (key !== throwKey) {
+      stopThrow();
+      throwKey = key;
+      $('throwStage').hidden = false;
+      $('throwDice').classList.toggle('rolling', Boolean(dice));
+      $('throwDice').innerHTML = makeDice(dice || [1, 4, 6]);
+      if (dice && !isTableHost()) {
+        const elapsed = Math.min(rollDuration(), Math.max(0, state.throwElapsed || 0));
+        throwStart = performance.now() - elapsed;
+        for (const animation of $('throwDice').getAnimations({ subtree: true })) animation.currentTime = elapsed;
+      }
+    }
+    clearTimeout(autoRollTimer);
+    clearTimeout(throwTimer);
+    if (!dice) {
+      paintThrow(0);
+      if (isTableHost() && !isHumanSeat(rollerSeat())) autoRollTimer = setTimeout(beginThrow, 350);
+      return;
+    }
+    function tick() {
+      if (key !== throwKey) return;
+      const ms = performance.now() - throwStart;
+      if (ms >= rollDuration() && isTableHost()) { finishThrow(); return; }
+      if (!throwSkipped) paintThrow(ms);
+      if (ms < rollDuration()) throwTimer = setTimeout(tick, 30);
+    }
+    tick();
+  }
+
+  function handleThrowClick() {
+    if (state.phase !== 'opening' || waitingForStart) return;
+    if (thrownDice()) {
+      if (isTableHost() && !p2pPeers.size) finishThrow();
+      else { throwSkipped = true; paintThrow(rollDuration()); }
+    } else if (isLocalControlSeat(rollerSeat())) {
+      if (isTableHost()) beginThrow();
+      else activeTransport.sendTo(activeTransport.hostPeerId, { type: 'roll_dice', throwId: state.throwId });
+    }
+  }
+
   function rollDice() {
     return Array.from({ length: 3 }, () => drawIndex(6) + 1);
   }
@@ -8613,17 +9256,76 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
 
   function openingText(compact = false) {
     const o = state?.opening;
+    if (state?.phase === 'opening') return '';
     if (!o || !Array.isArray(o.dice)) return '';
-    const roll = o.dice.map(n => '⚀⚁⚂⚃⚄⚅'[n - 1]).join('');
-    const first = openSeatName(o.firstSeat) + ' #' + o.firstStack;
-    if (compact) return roll + ' · ' + first;
     const total = o.dice.reduce((sum, n) => sum + n, 0);
+    const first = openSeatName(o.firstSeat) + ' #' + o.firstStack;
+    if (compact) {
+      const value = total;
+      if (getActiveLang() === 'zh-TW') return value + '點 · ' + openSeatName(o.firstSeat) + '第' + o.firstStack + '墩';
+      if (getActiveLang() === 'zh-CN') return value + '点 · ' + openSeatName(o.firstSeat) + '第' + o.firstStack + '墩';
+      return value + ' · ' + first;
+    }
     return t('pointDealer') + ' · ' + seatDisplayName(state.dealerSeat) + '\n' +
-      roll + '  ' + o.dice.join('+') + ' = ' + total + '\n' + t('wallBreak') + ' · ' + openSeatName(o.side) + ' − ' + o.skip +
+      o.dice.join('+') + ' = ' + total + '\n' + t('wallBreak') + ' · ' + openSeatName(o.side) + ' − ' + o.skip +
       '\n' + t('firstStack') + ' · ' + first;
   }
 
+  function renderWindGuide() {
+    const guide = $('windGuide');
+    guide.hidden = state.phase === 'opening';
+    if (guide.hidden) return;
+    const zh = getActiveLang().startsWith('zh');
+    const spectator = playMode === 'p2p' && p2pRole === 'spectator';
+    const side = state.opening?.side;
+    const rel = Number.isInteger(side) ? (side - viewingSeat + 4) % 4 : null;
+    const pos = t(spectator ? 'guidePositions' : 'guideSides').split('|')[rel];
+    const round = state.roundWind % 4;
+    const seat = spectator ? null : (viewingSeat - state.dealerSeat + 4) % 4;
+    const title = windHand(round, state.dealerSeat, true);
+    const wall = rel === null ? t('guideBreak') + (zh ? '未知' : ' —') : (zh ? pos : '') + t('guideBreak');
+    $('guideRound').textContent = title;
+    $('guideArrow').textContent = rel === null ? '' : '↓→↑←'[rel];
+    $('guideSide').textContent = wall;
+
+    const bonuses = $('guideBonuses');
+    const unit = zh ? '番' : '';
+    const points = 1;
+    const winds = [[round, t('guideRound'), points]];
+    if (seat === round) {
+      winds[0] = [round, t('guideRound') + '＋' + t('guideSeat'), 2 * points];
+    } else if (seat !== null) {
+      winds.push([seat, t('guideSeat'), points]);
+    }
+    const key = JSON.stringify([getActiveLang(), winds]);
+    if (bonuses.dataset.key !== key) {
+      bonuses.dataset.key = key;
+      bonuses.replaceChildren();
+      for (const [wind, label, n] of winds) {
+        const group = document.createElement('span');
+        group.className = 'wind-bonus';
+        const tile = document.createElement('b');
+        tile.textContent = windLabel(wind);
+        const caption = document.createElement('span');
+        caption.textContent = label;
+        const value = document.createElement('strong');
+        value.dir = 'ltr';
+        value.textContent = '+' + n + unit;
+        group.append(tile, caption, value);
+        bonuses.append(group);
+      }
+    }
+    const breakInfo = zh || rel === null ? wall : wall + ' ' + pos;
+    const detail = winds.map(([w, label, n]) => label + ' ' + windLabel(w) + ' +' + n + unit).join(' · ');
+    guide.title = title + ' · ' + breakInfo + '\n' + t('windSet') + ' · ' + detail;
+    if (state.rules.withFlowers && seat !== null) {
+      guide.title += '\n' + t('fan_seatFlower') + ' · ' + shortTileLabel(34 + seat) + ' ' + shortTileLabel(38 + seat) + ' +1' + unit;
+    }
+    guide.setAttribute('aria-label', guide.title);
+  }
+
   function renderOpening() {
+    renderWindGuide();
     const el = $('openingInfo');
     const text = openingText(true);
     el.hidden = !text;
@@ -8635,7 +9337,9 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   }
 
   function bindOpening() {
+    $('throwButton').addEventListener('click', handleThrowClick);
     $('openingInfo').addEventListener('click', () => showPointDetails(state.rules));
+    $('windGuide').addEventListener('click', () => showPointDetails(state.rules));
     $('roomBegin').addEventListener('click', () => {
       if (!activeTransport?.isHost || !waitingForStart) return;
       waitingForStart = false;
@@ -8645,7 +9349,20 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       scheduleAiIfNeeded();
     });
     for (const id of ['disconnectBtn', 'leaveToAiBtn']) {
-      $(id)?.addEventListener('click', () => prepareSeats(false));
+      $(id)?.addEventListener('click', () => {
+        prepareSeats(false);
+        if (state?.phase !== 'opening') return;
+        const pending = state;
+        stopThrow();
+        // A guest has no private wall. Start a fresh solo hand after the room closes.
+        queueMicrotask(() => {
+          if (state !== pending || playMode !== 'solo' || activeTransport) return;
+          p2pSeat = viewingSeat = 0;
+          p2pRole = 'player';
+          seatTypes = ['human', 'ai', 'ai', 'ai'];
+          startNewHand({ rules: prefs.rules });
+        });
+      });
     }
   }
 
@@ -8687,10 +9404,13 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   }
 
   function showPointDetails(rules) {
-    $('pointTerms').textContent = (openingText() ? openingText() + '\n\n' : '') + pointFields.map(key => {
+    const guide = $('windGuide');
+    const summary = guide.hidden ? '' : guide.title + '\n\n';
+    $('pointTerms').textContent = summary + (openingText() ? openingText() + '\n\n' : '') + pointFields.map(key => {
       const label = $('points-' + key).labels[0].querySelector('span').textContent;
       return label + ' ' + rules[key];
     }).join(' · ') + '\n' + t('pointExample') + ' · ' + pointExample(rules) + '\n\n' + pointGuide(rules);
+    if (rules.flowerWin) $('pointTerms').textContent += '\n' + t('ruleFlowerWin');
     if (!$('pointNotice').open) $('pointNotice').showModal();
   }
 
@@ -8740,6 +9460,27 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       if (selectedTileUid === null) { showToast(t('selectFirst')); return; }
       performHumanDiscard(selectedTileUid);
     });
+    $('rWithFlowers').addEventListener('change', () => {
+      $('rFlowerWin').disabled = !$('rWithFlowers').checked;
+    });
+    for (const type of ['flowerWin', 'flowerPass']) {
+      $(type + 'Btn').addEventListener('click', () => {
+        if (!state?.flowerOffer || state.currentTurn !== viewingSeat ||
+            !isLocalControlSeat(viewingSeat) || p2pActionPending) return;
+        selectedTileUid = null;
+        if (isP2PGuest()) {
+          p2pActionPending = true;
+          activeTransport.sendTo(activeTransport.hostPeerId, {
+            type:'action_self', seat:viewingSeat, action:{ type },
+            reqId:'flower:' + viewingSeat + ':' + state.seq + ':' + Date.now()
+          });
+          renderAll();
+        } else {
+          C.applySelfAction(state, viewingSeat, { type });
+          afterStateChange();
+        }
+      });
+    }
     $('zimoBtn').addEventListener('click', () => {
       if (!state || state.phase !== 'playing' || state.turnPhase !== 'discard' || state.currentTurn !== viewingSeat || !isLocalControlSeat(viewingSeat)) return;
       if (isP2PGuest()) {
@@ -8880,6 +9621,8 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
         $('rIronWall').value = String(p.ironWall);
         $('rWithFlowers').checked = p.withFlowers;
         $('rFlowerMinFan').checked = p.flowerCountsForMinFan;
+        $('rFlowerWin').checked = p.flowerWin;
+        $('rFlowerWin').disabled = !p.withFlowers;
         $('rAllowBaoZimo').checked = p.allowBaoZimo;
         $('rMultiRon').checked = p.multiRon;
         $('rStreakOnDraw').checked = p.streakOnDraw;
@@ -8961,15 +9704,19 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     });
 
     $('ioBtn').addEventListener('click', () => {
-      $('ioTextarea').value = state ? C.exportRecordText(state) : '';
-      $('ioStatus').textContent = '';
+      const hidden = Boolean(hasUnrevealedKong());
+      $('ioTextarea').value = !hidden && state && state.phase !== 'opening' ? C.exportRecordText(state) : '';
+      $('ioStatus').textContent = hidden ? t('ioConcealedKong') : '';
+      $('ioCopyBtn').disabled = $('ioDownloadBtn').disabled = hidden;
       $('ioDialog').showModal();
     });
     $('ioCopyBtn').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText($('ioTextarea').value); showToast(t('copied')); }
+      if (hasUnrevealedKong()) return showToast(t('ioConcealedKong'));
+      try { await copyWithFallback($('ioTextarea').value); showToast(t('copied')); }
       catch { $('ioTextarea').select(); }
     });
     $('ioDownloadBtn').addEventListener('click', () => {
+      if (hasUnrevealedKong()) return showToast(t('ioConcealedKong'));
       const blob = new Blob([$('ioTextarea').value], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
       a.setAttribute('href', URL.createObjectURL(blob));
@@ -8997,17 +9744,18 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
     $('puzzleBtn').addEventListener('click', openPuzzleDialog);
 
     $('shareCopyLinkBtn').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText($('shareUrlInput').value); showToast(t('copied')); }
+      try { await copyWithFallback($('shareUrlInput').value); showToast(t('copied')); }
       catch { $('shareUrlInput').select(); }
     });
     $('shareCopySummaryBtn').addEventListener('click', async () => {
       const txt = buildResultSummaryText() + '\n' + $('shareUrlInput').value;
-      try { await navigator.clipboard.writeText(txt); showToast(t('copied')); }
-      catch { showToast(t('ioError')); }
+      try { await copyWithFallback(txt); showToast(t('copied')); }
+      catch { showToast(t('copyFailed')); }
     });
     $('shareCopyRecordBtn').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(C.exportRecordText(state)); showToast(t('copied')); }
-      catch { showToast(t('ioError')); }
+      if (hasUnrevealedKong()) return showToast(t('ioConcealedKong'));
+      try { await copyWithFallback(C.exportRecordText(state)); showToast(t('copied')); }
+      catch { showToast(t('copyFailed')); }
     });
     $('shareNativeBtn').addEventListener('click', async () => {
       try { if (navigator.share) await navigator.share({ title: t('appTitle'), url: $('shareUrlInput').value }); }
@@ -9104,6 +9852,8 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
       selected: selectedTileUid,
       room: p2pRoomCode,
       dealerSeat: state?.dealerSeat,
+      opening: state?.opening ? { ...state.opening, dice: state.opening.dice.slice() } : null,
+      roller: state?.phase === 'opening' ? rollerSeat() : null,
       p2pSeat,
       p2pRole,
       seatTypes: seatTypes.slice(),
@@ -9144,6 +9894,29 @@ if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหว�
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
 })();
+
+async function copyWithFallback(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch {
+    // Clipboard access can be unavailable even on a secure origin.
+  }
+  const active = document.activeElement;
+  const field = document.createElement('textarea');
+  field.readOnly = true;
+  field.value = text;
+  field.style.cssText = 'position:fixed;inset:0 auto auto 0;opacity:0;font-size:16px';
+  (active?.closest('dialog[open]') || document.body).append(field);
+  try {
+    field.focus({ preventScroll: true });
+    field.select();
+    if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+  } finally {
+    field.remove();
+    active?.focus({ preventScroll: true });
+  }
+}
 </script>
 </body>
 </html>

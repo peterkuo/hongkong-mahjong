@@ -120,3 +120,33 @@ node ..\webapp-kit\tools\publish-app.mjs hongkong-mahjong --publish --queue
 ## v008 回歸檢查
 
 單人新場由四家等機率抽莊。新場和續局分流，連莊、輪莊、牌譜與指定題目依原局面。驗收需涵蓋玩家及 AI 起莊，固定手牌測試另載指定牌譜。
+
+## 2026-12-29 · wave1 HONGKONG-MAHJONG-P1-001
+
+單人前進至歷史末端才交回既有 scheduleAiIfNeeded 判斷下一手。保留中途回看，不改叫牌、出牌、棋力、同機或連線規則。 Chrome 桌機及手機尺寸離線檔、專案測試 16 項通過，靜態檢查無新增錯誤或警告。v009 僅本機預覽，未提交、未發布。
+
+## 2026-12-29 · wave5 HONGKONG-MAHJONG-P2-001
+
+已修正「難度校準未達專案設定條件」。Chrome 本機與離線版回測及專案驗證 16 項通過，靜態檢查無新增項目。v009 僅本機預覽，未提交、未發布。
+
+## T5 靜態回測 · v009
+
+已處理 clipboard-missing-execcommand、css-grid-unbounded-single-col、i18n-undefined-key、moreapps-id-nonstandard。Chrome 網頁與離線版、專案測試 16 項及 strict 通過。沿用本機候選，未提交、未發布。
+
+## 2026-12-30 · v009 擲骰開局
+
+- 沿用本機候選版，未提交、未發布，Actions 維持暫停。莊家為東，三骰只定開牆。正花依門風編號計番。依使用者選擇，本桌花糊預設關閉，無花牌時強制關閉。開啟後七花可選自摸三番或繼續打，八花採本桌八番。閒家起手七花須等本人首摸前，摸補、槓補及放棄後再補均保留續行位置。
+- 真人手動擲，AI 自動。連線房主核對該手與指定座位。擲骰前不發手牌，略過動畫只影響自己的畫面。單機可直接略過。牌譜保留骰點與開門位置，舊牌譜不重擲。
+- 已重建 offline.html。tools/verify.mjs 和 tools/points.test.mjs 通過，stability-lint 零錯誤與警告。Chrome 1280×800、390×844、離線單檔、同機四人加觀戰、觀戰者開局前離房後恢復單機牌牆均通過。另跑 tools/flower-win.test.mjs，六例通過。牌譜保留花糊選擇。舊分享碼預設關閉。未測實體手機與跨裝置 WebRTC。
+- 參考[香港麻雀總例的選用花糊](https://static1.squarespace.com/static/69fb2e71e03eda79b41ed536/t/6a735a3d189a197d3a88a1ff/1785944637696/HKMA_Rules_Bilingual_2026_MegaMahj.pdf#page=31)與[三骰開牆](https://www.redmahjong.com/hongkong-mahjong-rules.shtml)。
+- 六道驗收通過，AI 強度測試每組輪換 128 手，牌題 8/8。另跑 tools/state-test.mjs，1,000 局零錯誤。
+
+## 2026-12-30 · v009 牌桌局況
+
+- 圈風和門風刻槓各一番，雙風兩番。明細依牌面列出本家正花。牌桌常駐開門方位與加番提示，點整列可查明細。舊譜無骰點則開門未知。矮橫向視窗手牌改為單列。
+- 本機候選，未提交或發布，Actions 維持暫停。已重建離線檔。六道驗收、stability-lint、桌機與手機尺寸、離線版、同瀏覽器四人加觀戰通過。未測實體手機或跨裝置 WebRTC。
+
+## 2026-12-30 · v009 暗槓驗牌
+
+- 牌桌與動作提示一律蓋住暗槓四張，紀錄只寫暗槓。胡牌或流局後，桌面與驗牌畫面都亮四張，紀錄可顯示牌名。明槓及加槓照常公開。有暗槓時到本手結束前暫停匯出完整牌譜，仍可匯入。另修正他家與觀戰快照的暗槓牌種及紀錄遮蔽。
+- 本次授權提交 v009 至 main 並發布至 https://peterkuo.github.io/hongkong-mahjong/ ，封存 v008，Actions 維持暫停。桌機、手機尺寸、離線版與同瀏覽器四人加觀戰通過。未測實體手機或跨裝置 WebRTC。

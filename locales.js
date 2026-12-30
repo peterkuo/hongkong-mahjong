@@ -179,6 +179,7 @@ const messages = {
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
+    "ioConcealedKong": "A kong is concealed. You can export the record after this hand ends.",
     "ioLoaded": "Record loaded.",
     "ioError": "Invalid record text.",
     "copyLink": "Copy Link",
@@ -469,6 +470,7 @@ const messages = {
     "copy": "複製",
     "downloadTxt": "下載 .txt",
     "loadRecord": "載入貼上牌譜",
+    "ioConcealedKong": "本手有暗槓，結束驗牌後才能匯出牌譜。",
     "ioLoaded": "已還原牌譜。",
     "ioError": "牌譜格式無效。",
     "copyLink": "複製連結",
@@ -913,3 +915,104 @@ if (messages["id"]) Object.assign(messages["id"], {"paceLabel":"Tempo permainan"
 if (messages["vi"]) Object.assign(messages["vi"], {"paceLabel":"Nhịp đánh bài","paceNormal":"Chuẩn (~1s)","paceSlow":"Chậm (~1.5s)","paceFast":"Nhanh","actAnkan":"Càng kín","actKakan":"Càng thêm","actFlower":"Hoa"});
 
 if (messages["th"]) Object.assign(messages["th"], {"paceLabel":"จังหวะการเล่น","paceNormal":"ปกติ (~1วิ)","paceSlow":"ช้า (~1.5วิ)","paceFast":"เร็ว","actAnkan":"กังปิด","actKakan":"กังเพิ่ม","actFlower":"ไพ่ดอกไม้"});
+
+for (const [code, labels] of Object.entries({
+  "en": {"copyFailed":"Copy failed","pointDealer":"Dealer"},
+  "zh-TW": {"copyFailed":"複製失敗","pointDealer":"莊家"},
+  "zh-CN": {"copyFailed":"复制失败","pointDealer":"庄家"},
+  "ja": {"copyFailed":"コピーできませんでした","pointDealer":"親"},
+  "ko": {"copyFailed":"복사 실패","pointDealer":"친"},
+  "es": {"copyFailed":"No se pudo copiar","pointDealer":"Repartidor"},
+  "pt": {"copyFailed":"Falha ao copiar","pointDealer":"Distribuidor"},
+  "fr": {"copyFailed":"Échec de la copie","pointDealer":"Donneur"},
+  "de": {"copyFailed":"Kopieren fehlgeschlagen","pointDealer":"Geber"},
+  "it": {"copyFailed":"Copia non riuscita","pointDealer":"Mazziere"},
+  "ru": {"copyFailed":"Не удалось скопировать","pointDealer":"Сдающий"},
+  "tr": {"copyFailed":"Kopyalama başarısız","pointDealer":"Dağıtıcı"},
+  "ar": {"copyFailed":"تعذّر النسخ","pointDealer":"الموزّع"},
+  "hi": {"copyFailed":"कॉपी नहीं हुआ","pointDealer":"डीलर"},
+  "bn": {"copyFailed":"কপি করা যায়নি","pointDealer":"ডিলার"},
+  "id": {"copyFailed":"Gagal menyalin","pointDealer":"Pembagi"},
+  "vi": {"copyFailed":"Không thể sao chép","pointDealer":"Người chia bài"},
+  "th": {"copyFailed":"คัดลอกไม่สำเร็จ","pointDealer":"เจ้ามือ"}
+})) {
+  if (messages[code]) Object.assign(messages[code], labels);
+}
+
+// Public wall-opening sequence.
+for (const [code, labels] of Object.entries({
+  "en": ["Roll dice","Skip","Dealing","Seat wind","Seat flower"],
+  "zh-TW": ["擲骰子","跳過動畫","發牌中","門風","正花"],
+  "zh-CN": ["掷骰子","跳过动画","发牌中","门风","正花"],
+  "ja": ["サイコロを振る","スキップ","配牌中","自風","正花"],
+  "ko": ["주사위 굴리기","건너뛰기","배패 중","자풍","정화"],
+  "es": ["Tirar dados","Omitir","Repartiendo","Viento propio","Flor propia"],
+  "pt": ["Lançar dados","Pular","Distribuindo","Vento pessoal","Flor pessoal"],
+  "fr": ["Lancer les dés","Passer","Distribution","Vent du siège","Fleur du siège"],
+  "de": ["Würfeln","Überspringen","Austeilen","Sitzwind","Eigene Blume"],
+  "it": ["Lancia i dadi","Salta","Distribuzione","Vento di posto","Fiore di posto"],
+  "ru": ["Бросить кубики","Пропустить","Раздача","Свой ветер","Свой цветок"],
+  "tr": ["Zar at","Atla","Dağıtılıyor","Koltuk rüzgârı","Koltuk çiçeği"],
+  "ar": ["رمِ النرد","تخطّ","توزيع","ريح المقعد","زهرة المقعد"],
+  "hi": ["पासे फेंकें","छोड़ें","बाँटना","सीट की हवा","सीट का फूल"],
+  "bn": ["পাশা ফেলুন","এড়িয়ে যান","বণ্টন","আসনের বাতাস","আসনের ফুল"],
+  "id": ["Lempar dadu","Lewati","Membagikan","Angin kursi","Bunga kursi"],
+  "vi": ["Gieo xúc xắc","Bỏ qua","Chia bài","Gió nhà","Hoa nhà"],
+  "th": ["ทอยลูกเต๋า","ข้าม","แจกไพ่","ลมประจำที่","ดอกไม้ประจำที่"]
+})) {
+  const d = messages[code];
+  [d.rollDice, d.skipRoll, d.dealTiles, d.ownWindLabel, d.ownFlowerLabel] = labels;
+}
+
+// Optional self-drawn flower wins. The choice precedes the next draw.
+for (const [lang, labels] of Object.entries({
+  'zh-TW':['花糊（七花自摸 3 番、八花 8 番）','小花糊','大花糊','繼續打'],
+  'zh-CN':['花糊（七花自摸 3 番、八花 8 番）','小花糊','大花糊','继续打'],
+  en:['Flower win','Seven flowers','Eight flowers','Continue'],
+  ja:['花和了','小花和','大花和','続ける'],
+  ko:['꽃패 화료','꽃패 일곱 장','꽃패 여덟 장','계속'],
+  es:['Victoria con flores','Siete flores','Ocho flores','Continuar'],
+  pt:['Vitória com flores','Sete flores','Oito flores','Continuar'],
+  fr:['Victoire par fleurs','Sept fleurs','Huit fleurs','Continuer'],
+  de:['Blumensieg','Sieben Blumen','Acht Blumen','Weiter'],
+  it:['Vittoria con fiori','Sette fiori','Otto fiori','Continua'],
+  ru:['Победа на цветах','Семь цветов','Восемь цветов','Продолжить'],
+  tr:['Çiçekle kazan','Yedi çiçek','Sekiz çiçek','Devam'],
+  ar:['الفوز بالزهور','سبع زهرات','ثماني زهرات','متابعة'],
+  hi:['फूलों से जीत','सात फूल','आठ फूल','जारी रखें'],
+  bn:['ফুল দিয়ে জয়','সাতটি ফুল','আটটি ফুল','চালিয়ে যান'],
+  id:['Menang bunga','Tujuh bunga','Delapan bunga','Lanjut'],
+  vi:['Thắng bằng hoa','Bảy hoa','Tám hoa','Tiếp tục'],
+  th:['ชนะด้วยดอกไม้','เจ็ดดอก','แปดดอก','เล่นต่อ']
+})) {
+  const d = messages[lang];
+  [d.ruleFlowerWin,d.fan_sevenFlowers,d.fan_eightFlowers,d.flowerContinue] = labels;
+  if (!lang.startsWith('zh')) d.ruleFlowerWin += ' · 7 → 3 / 8 → 8';
+}
+
+// Compact labels for the always-visible table guide.
+for (const [code, labels] of Object.entries({
+  'zh-TW': ['圈風','門風','開門','湊成刻子或槓','剩 {n} 張','自己|右家|對家|左家','下方|右方|上方|左方'],
+  'zh-CN': ['圈风','门风','开门','凑成刻子或杠','剩 {n} 张','自己|右家|对家|左家','下方|右方|上方|左方'],
+  en: ['Round','Seat','Break','Triplet or kong','Wall {n}'],
+  ja: ['場風','自風','開門','刻子か槓子','残り{n}枚'],
+  ko: ['장풍','자풍','개문','커쯔 또는 깡','남은 패 {n}'],
+  es: ['Ronda','Sitio','Corte','Trío o kong','Muro {n}'],
+  pt: ['Rodada','Lugar','Corte','Trinca ou kong','Muro {n}'],
+  fr: ['Tour','Siège','Brèche','Brelan ou kong','Mur {n}'],
+  de: ['Runde','Platz','Schnitt','Drilling oder Kong','Mauer {n}'],
+  it: ['Giro','Posto','Taglio','Tris o kong','Muro {n}'],
+  ru: ['Круг','Место','Разрыв','Понг или конг','Стена {n}'],
+  tr: ['Tur','Yer','Kesim','Üçlü veya kong','Duvar {n}'],
+  ar: ['الجولة','المقعد','الفتح','ثلاثية أو كونغ','الجدار {n}'],
+  hi: ['दौर','सीट','कट','तिकड़ी या कॉन्ग','दीवार {n}'],
+  bn: ['পর্ব','আসন','কাট','তিনটি বা কং','দেয়াল {n}'],
+  id: ['Ronde','Kursi','Potong','Tiga atau kong','Tembok {n}'],
+  vi: ['Vòng','Ghế','Mở','Bộ ba hoặc kong','Còn {n}'],
+  th: ['รอบ','ที่นั่ง','เปิด','ตองหรือกัง','เหลือ {n}']
+})) {
+  const d = messages[code];
+  [d.guideRound, d.guideSeat, d.guideBreak, d.windSet, d.guideWall] = labels;
+  d.guideSides = labels[5] || '↓|→|↑|←';
+  d.guidePositions = labels[6] || d.guideSides;
+}

@@ -49,3 +49,24 @@ assert.equal(table.players[3].hand.length, 13);
 const savedTable = C.importRecordText(C.exportRecordText(table));
 assert.deepEqual((savedTable.state ?? savedTable).opening, opening);
 assert.deepEqual((savedTable.state ?? savedTable).wall, table.wall);
+
+const pending = C.createNewHand({ wall, deferDeal: true, dealerSeat: 2, initialDealerSeat: 2 });
+assert.equal(pending.phase, 'opening');
+assert.ok(pending.throwId);
+assert.ok(pending.players.every(player => player.hand.length === 0));
+assert.deepEqual(pending.wall, wall);
+
+// Neither another seat nor a spectator can identify a concealed kong before inspection.
+const hiddenKong = C.createNewHand({seed: 251});
+hiddenKong.players[1].melds.push({kind:'ankan',tile:8,uids:[32,33,34,35],fromSeat:1});
+hiddenKong.log.push({type:'ankan',seat:1,tileType:8});
+for (const target of [-1,0,2,3]) {
+  const guest = C.sanitizeStateForPlayer(hiddenKong,target);
+  assert.equal(guest.players[1].melds[0].tile,-1);
+  assert.deepEqual(guest.players[1].melds[0].uids,[]);
+  assert.notEqual(guest.log.at(-1).tileType,8);
+}
+assert.equal(C.sanitizeStateForPlayer(hiddenKong,1).players[1].melds[0].tile,8);
+hiddenKong.phase='ended';
+assert.equal(C.sanitizeStateForPlayer(hiddenKong,-1).players[1].melds[0].tile,8);
+assert.equal(C.sanitizeStateForPlayer(hiddenKong,-1).log.at(-1).tileType,8);

@@ -24,3 +24,10 @@
 ## 📥 第四層：近期收件區（待壓縮）
 
 - 2026-12-25：完成 v001 完整實作與 6 道品質驗收，並將 `createRepository` 速率冷卻狀態記錄於 `docs/HANDOFF.md`。
+
+- 2026-12-30｜莊家為東，三骰只定開牆。正花依門風編號計番。依使用者選擇，本桌花糊預設關閉，無花牌時強制關閉。開啟後七花可選自摸三番或繼續打，八花採本桌八番。閒家起手七花須等本人首摸前，摸補、槓補及放棄後再補均保留續行位置。參考[香港麻雀總例的選用花糊](https://static1.squarespace.com/static/69fb2e71e03eda79b41ed536/t/6a735a3d189a197d3a88a1ff/1785944637696/HKMA_Rules_Bilingual_2026_MegaMahj.pdf#page=31)與[三骰開牆](https://www.redmahjong.com/hongkong-mahjong-rules.shtml)。
+- 2026-12-30｜開局使用 deferDeal 保留未切牌牆。訪客和觀戰者沒有完整牌牆，開門前離房須取消本機計時並重開單人局。回歸測試見 tools/points.test.mjs 和 tools/test-e2e-edge.mjs。
+
+- 2026-12-30｜開門箭頭用 opening.side 相對於 viewingSeat 計算，跨牆後的 firstSeat 僅供起牌提示。圈風和門風刻槓各一番，雙風兩番。明細依牌面列出本家正花。局況測例在 tools/test-e2e-edge.mjs。
+
+- 2026-12-30｜以 phase === ended 決定暗槓是否亮牌。局中避免從 SVG 標籤、data-meld-type、紀錄、匯出與 AI 公開視圖提前得知他家牌種。核心保留真實牌供結算。測例用九萬暗槓、八萬明槓及七萬加槓，核對流局前後的牌面和匯出。 回歸測試見 tools/test-e2e-edge.mjs。
